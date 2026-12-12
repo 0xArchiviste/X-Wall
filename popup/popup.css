@@ -357,19 +357,26 @@ h2 {
   font-size: var(--text-caption);
   color: var(--color-text-secondary);
 }
+.checks, .radios { row-gap: 2px; }
 .checks label, .radios label {
   display: flex;
-  align-items: center;
+  align-items: flex-start; /* box sits on the first line when a label wraps */
   gap: var(--space-3);
-  min-block-size: 36px;
+  min-block-size: 40px;
+  padding-block: 10px;
   padding-inline: var(--space-3);
   border-radius: var(--radius-control);
   cursor: pointer;
   text-wrap: pretty;
-  line-height: 1.35;
+  line-height: 1.4;
 }
+/* Sub-options of "Always show accounts I follow", indented under it. */
+.checks label.sub { padding-inline-start: calc(var(--space-3) + 16px + var(--space-3)); }
+.checks label.sub:has(input:disabled) { color: var(--color-text-secondary); cursor: default; }
 .checks input, .radios input {
   margin: 0;
+  /* Centre the 16px box on the first line: (1.4 × 14px − 16px) / 2 ≈ 2px. */
+  margin-block-start: calc((1.4em - 16px) / 2);
   inline-size: 16px;
   block-size: 16px;
   flex: none;

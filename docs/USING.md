@@ -62,11 +62,11 @@ While an account hasn't been looked up yet, its posts are **shown** by default. 
 | Option | Default | What it does |
 | --- | --- | --- |
 | Always show accounts I follow | On | Followed accounts skip place rules. |
-| Also show reposts by accounts I follow | Off | Also skip place rules when someone you follow reposts a blocked account. |
-| Apply keyword rules to accounts I follow too | On | Off makes followed accounts skip keyword rules as well. |
-| Look up "Account based in" | On | Off uses profile text only: no lookups, but much less accurate. |
-| Use profile location text as a fallback | On | Off waits for X's country only. |
-| Move "More" posts to the top of each batch | On | Off keeps X's order and only thins. |
+| ↳ Also show their reposts | Off | Also skip place rules when someone you follow reposts a blocked account. |
+| ↳ Apply keyword rules to them too | On | Off makes followed accounts skip keyword rules as well. |
+| Look up X's "Account based in" | On | Off uses profile text only: no lookups, but much less accurate. |
+| Fall back to profile location text | On | Off waits for X's country only. |
+| Put "More" posts first | On | Off keeps X's order and only thins. |
 | While an account's country is still unknown | Show | **Hide** is stricter but hides more while lookups catch up. |
 | Hidden posts | One-line note | **Remove completely** leaves no trace in the feed. |
 
