@@ -5,14 +5,18 @@
 *::after { box-sizing: border-box; }
 
 html {
+  min-inline-size: 380px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 body {
   margin: 0;
+  /* Fixed width, no vw cap: Chrome and Firefox size a popup from its
+     content, and while they measure, 100vw can be a few pixels wide, which
+     collapsed the whole popup into a sliver. */
   inline-size: 380px;
-  max-inline-size: 100vw;
+  min-inline-size: 380px;
   padding: var(--space-4);
   background: var(--color-bg-page);
   color: var(--color-text-primary);
@@ -151,23 +155,24 @@ h2 {
 .rule + .rule { margin-block-start: 2px; }
 .rule.is-off .rule-name, .rule.is-off .chip { opacity: 0.55; }
 
+/* Name on top, rule type underneath. Both wrap rather than truncate, so the
+   full name is always readable (no ellipsis hiding "India" as "I…"). */
 .rule-name {
   grid-area: name;
   min-inline-size: 0;
   display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
+  flex-direction: column;
+  gap: 2px;
 }
 .rule-title {
-  font-weight: 500;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 .rule-kind {
   font-size: var(--text-micro);
+  line-height: 1.3;
   color: var(--color-text-secondary);
-  white-space: nowrap;
 }
 
 /* Weight chip: the state is in the words; fill strength only reinforces it. */
