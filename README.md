@@ -8,13 +8,13 @@
   <img src="docs/images/popup-light-pink.jpg" alt="The same popup in X's Light theme with a pink accent" width="320">
 </p>
 
-Out of the box it blocks accounts based in **India**, except accounts you follow. Change or remove that rule in the popup.
+It starts with no rules, so nothing is filtered until you add one in the popup.
 
 ## What it does
 
 - **Countries, cities, places, keywords.** One slider per rule: **Block**, **Fewer** (keep N% of posts), **Normal**, or **More** (up to 4×).
-- **A country covers all its cities.** Blocking India also catches a bio that only says "Thrissur". A city rule overrides its country, so you can block a country but keep one city.
-- **Uses X's own "Account based in" country**, read through your own session at a gentle pace. It falls back to profile location text (200+ Indian cities, every country, flags, phone prefixes).
+- **A country covers all its cities.** Blocking a country also catches a bio that only names one of its towns. A city rule overrides its country, so you can block a country but keep one city.
+- **Uses X's own "Account based in" country**, read through your own session at a gentle pace. It falls back to profile location text (every country, hundreds of cities, flags, phone prefixes).
 - **Accounts you follow are exempt** from place rules.
 - **Filters before X draws the feed**, so blocked posts never flash on screen. Hidden posts leave a one-line note with a **Show** button, or vanish completely.
 - **Looks like X.** The popup takes X's Light / Dim / Lights out mode, your accent colour and X's font, or you can pin it to a mode.

@@ -1,6 +1,6 @@
 # Using X-Wall
 
-Everything is set from the popup: click the X-Wall icon in your browser toolbar.
+Everything is set from the popup: click the X-Wall icon in your browser toolbar. X-Wall starts with no rules, so nothing is filtered until you add one.
 
 ## Rules
 

@@ -27,7 +27,7 @@ test("operationFromUrl", () => {
 });
 
 test("blocks Indian authors, keeps followed ones, others, cursors and ads", () => {
-  const s = R.withDefaults(null);
+  const s = R.withDefaults({ rules: [{ type: "country", value: "IN", weight: 0 }] });
   const payload = home([
     item("1", tweet("1", legacyUser("delhi_dev", "New Delhi")), "1009"),
     item("2", tweet("2", newUser("followed_in", "Mumbai", true)), "1008"),
@@ -43,7 +43,7 @@ test("blocks Indian authors, keeps followed ones, others, cursors and ads", () =
 });
 
 test("a repost is judged by the original author", () => {
-  const s = R.withDefaults(null);
+  const s = R.withDefaults({ rules: [{ type: "country", value: "IN", weight: 0 }] });
   const original = tweet("10", newUser("blr_user", "Bangalore"));
   const rt = tweet("11", newUser("friend", "Berlin", true), { retweeted_status_result: { result: original } });
   const payload = home([item("11", rt, "5")]);
@@ -52,7 +52,7 @@ test("a repost is judged by the original author", () => {
 });
 
 test("TweetWithVisibilityResults is unwrapped", () => {
-  const s = R.withDefaults(null);
+  const s = R.withDefaults({ rules: [{ type: "country", value: "IN", weight: 0 }] });
   const wrapped = { __typename: "TweetWithVisibilityResults", tweet: tweet("20", newUser("chennai", "Chennai")) };
   const payload = home([item("20", wrapped, "5")]);
   T.transform(payload, "HomeTimeline", ctxFor(s));
@@ -60,7 +60,7 @@ test("TweetWithVisibilityResults is unwrapped", () => {
 });
 
 test("conversation modules drop blocked items and vanish when empty", () => {
-  const s = R.withDefaults(null);
+  const s = R.withDefaults({ rules: [{ type: "country", value: "IN", weight: 0 }] });
   const mod = (id, users) => ({ entryId: `home-conversation-${id}`, sortIndex: "9", content: { entryType: "TimelineTimelineModule", items: users.map((u, i) => ({ entryId: `m${id}-${i}`, item: { itemContent: { itemType: "TimelineTweet", tweet_results: { result: tweet(`${id}${i}`, u) } } } })) } });
   const payload = home([mod("a", [newUser("x1", "Kolkata"), newUser("x2", "Hyderabad, India")]), mod("b", [newUser("y1", "Paris"), newUser("y2", "Lucknow")])]);
   T.transform(payload, "HomeTimeline", ctxFor(s));
@@ -70,7 +70,7 @@ test("conversation modules drop blocked items and vanish when empty", () => {
 });
 
 test("on a post page the focal post is never removed, replies are", () => {
-  const s = R.withDefaults(null);
+  const s = R.withDefaults({ rules: [{ type: "country", value: "IN", weight: 0 }] });
   const payload = { data: { threaded_conversation_with_injections_v2: { instructions: [{ type: "TimelineAddEntries", entries: [
     item("30", tweet("30", newUser("op_in", "Delhi")), "9"),
     { entryId: "conversationthread-31", sortIndex: "8", content: { entryType: "TimelineTimelineModule", items: [{ entryId: "x", item: { itemContent: { itemType: "TimelineTweet", tweet_results: { result: tweet("31", newUser("reply_in", "Noida")) } } } }] } },
@@ -104,7 +104,7 @@ test("about_profile in a user result is harvested as basedIn", () => {
 test("non-timeline operations are only harvested", () => {
   const payload = { data: { user: { result: newUser("abc", "Goa") } } };
   const seen = [];
-  assert.equal(T.transform(payload, "UserByScreenName", ctxFor(R.withDefaults(null), seen)), false);
+  assert.equal(T.transform(payload, "UserByScreenName", ctxFor(R.withDefaults({ rules: [{ type: "country", value: "IN", weight: 0 }] }), seen)), false);
   assert.equal(seen[0].handle, "abc");
 });
 

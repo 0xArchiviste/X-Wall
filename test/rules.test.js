@@ -2,10 +2,17 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const R = require("../src/shared/rules.js");
 
-const S = (over = {}) => R.withDefaults({ ...over });
+const BLOCK_IN = [{ type: "country", value: "IN", weight: 0 }];
+const S = (over = {}) => R.withDefaults({ rules: BLOCK_IN, ...over });
 const decide = (user, settings = S(), extra = {}) => R.decide({ user, postId: "1800000000000000001", scope: "home", ...extra }, settings);
 
-test("default settings block India", () => {
+test("fresh installs start with no rules and hide nothing", () => {
+  const fresh = R.withDefaults(null);
+  assert.deepEqual(fresh.rules, []);
+  assert.equal(decide({ handle: "a", basedIn: "India" }, fresh).hide, false);
+});
+
+test("a country block rule hides that country", () => {
   const d = decide({ handle: "a", basedIn: "India" });
   assert.equal(d.hide, true);
   assert.equal(d.reason, "India");

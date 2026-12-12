@@ -79,7 +79,7 @@ test("fetch: rewrites HomeTimeline and looks up the unknown author", async () =>
   const { win, fetchCalls, posted } = makeWindow();
   const ctx = load(win);
   assert.ok(posted.some(p => p.type === "hello"));
-  win.postMessage({ channel: "xwall", dir: "to-page", type: "init", payload: { settings: null, users: {} } });
+  win.postMessage({ channel: "xwall", dir: "to-page", type: "init", payload: { settings: { rules: [{ type: "country", value: "IN", weight: 0 }] }, users: {} } });
   await tick();
   const res = await vm.runInContext(`fetch("https://x.com/i/api/graphql/abc/HomeTimeline?variables=%7B%7D")`, ctx);
   assert.deepEqual(ids(await res.text()), ["tweet-2", "tweet-3"]);
@@ -98,7 +98,7 @@ test("fetch: rewrites HomeTimeline and looks up the unknown author", async () =>
 test("XHR: responseText is rewritten once settings are known", async () => {
   const { win } = makeWindow();
   const ctx = load(win);
-  win.postMessage({ channel: "xwall", dir: "to-page", type: "init", payload: { settings: { useAccountBasedIn: false }, users: {} } });
+  win.postMessage({ channel: "xwall", dir: "to-page", type: "init", payload: { settings: { useAccountBasedIn: false, rules: [{ type: "country", value: "IN", weight: 0 }] }, users: {} } });
   await tick();
   const text = vm.runInContext(`(() => { const x = new XMLHttpRequest(); x.open("GET", "https://x.com/i/api/graphql/abc/HomeTimeline"); x.send(); return x.responseText; })()`, ctx);
   assert.deepEqual(ids(text), ["tweet-2", "tweet-3"]);

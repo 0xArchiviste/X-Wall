@@ -144,7 +144,7 @@
     text: 'Matches any phrase in the profile location or X\'s "based in" label, such as "South Asia".',
     keyword: "Matches whole words or phrases in the post, its quote and long-form text. Case and # don't matter. Weights combine with place rules.",
   };
-  const PLACEHOLDER = { country: "India", city: "Bengaluru", text: "South Asia", keyword: "cricket" };
+  const PLACEHOLDER = { country: "e.g. Brazil", city: "e.g. Osaka", text: "e.g. Pacific Northwest", keyword: "e.g. giveaway" };
   const LABEL = { country: "Country", city: "City", text: "Location text", keyword: "Keyword" };
 
   function currentType() {

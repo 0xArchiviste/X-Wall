@@ -76,8 +76,8 @@ Mozilla signs add-ons for private use ("unlisted") automatically, usually within
 ## 4. Check it works
 
 1. Open <https://x.com/home> while logged in.
-2. Click the X-Wall icon. The popup should say how many posts were hidden and how many accounts were located. The numbers grow as you scroll.
-3. In your feed, hidden posts leave a one-line note: *Hidden by X-Wall · @handle · India*, with a **Show** button.
+2. Click the X-Wall icon. It starts with no rules: add one, for example a country set to **Block**.
+3. Scroll your feed. The popup counts hidden posts, and each hidden post leaves a one-line note such as *Hidden by X-Wall · @handle · Brazil*, with a **Show** button.
 4. After you have visited x.com once, the popup takes on X's colours and font.
 
 If nothing changes, see [Troubleshooting](USING.md#troubleshooting).

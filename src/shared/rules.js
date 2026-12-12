@@ -35,7 +35,7 @@
     keywordsApplyToFollowing: true,
     appearance: "x", // "x" (inherit X's display mode) | "light" | "dim" | "dark" // keyword rules ignore the "accounts I follow" exemption
     scopes: { home: true, following: true, replies: true, search: false },
-    rules: [{ id: "default-in", type: "country", value: "IN", weight: 0, enabled: true }],
+    rules: [], // starts empty: the user chooses what to filter
   });
 
   function withDefaults(s) {
