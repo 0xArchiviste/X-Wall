@@ -10,7 +10,7 @@
     "icons": "node scripts/make-icons.mjs",
     "check": "node --test test/*.test.js && node scripts/check-contrast.mjs && node scripts/check-manifest.mjs",
     "lint:firefox": "npx --yes web-ext@8 lint",
-    "sign:firefox": "npx --yes web-ext@8 sign --channel=unlisted"
+    "sign:firefox": "powershell -ExecutionPolicy Bypass -File scripts/sign-firefox.ps1"
   },
   "repository": {
     "type": "git",

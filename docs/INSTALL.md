@@ -60,19 +60,16 @@ Mozilla signs add-ons for private use ("unlisted") automatically, usually within
 
 1. **Create a free account** at [addons.mozilla.org](https://addons.mozilla.org) and sign in.
 2. **Get API credentials** at <https://addons.mozilla.org/developers/addon/api/key/> → **Generate new credentials**. You get a JWT issuer (looks like `user:12345:67`) and a JWT secret. Treat the secret like a password: don't paste it anywhere public or commit it.
-3. **Sign the add-on.** In PowerShell, in the X-Wall folder, set the two values for this window only and run the signer (Node.js needed; `npx` fetches Mozilla's `web-ext` tool):
+3. **Sign and install.** In PowerShell, run the signing script from the X-Wall folder:
 
    ```powershell
-   cd "$env:USERPROFILE\X-Wall"
-   $env:WEB_EXT_API_KEY = "user:12345:67"        # your JWT issuer
-   $env:WEB_EXT_API_SECRET = Read-Host "JWT secret"
-   npm run sign:firefox
+   powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\X-Wall\scripts\sign-firefox.ps1"
    ```
 
-   When it finishes, the signed file is in `web-ext-artifacts\` (for example `x_wall-0.2.0.xpi`).
-4. **Install it.** Open `about:addons`, click the ⚙ gear → **Install Add-on From File…**, and pick the `.xpi`. Then allow x.com access as in step 4 of 3a.
+   It asks for the JWT issuer, then the JWT secret (typed hidden and never saved). It uploads X-Wall to Mozilla's automatic signing, which usually takes 1–10 minutes, saves the signed file in `web-ext-artifacts\`, and opens it in Firefox.
+4. **Click "Add"** in Firefox's prompt, then allow x.com access as in step 4 of 3a. A temporary copy loaded earlier is replaced.
 
-**Updating:** `git pull`, raise `"version"` in `manifest.json` (Mozilla refuses to sign the same version twice), then repeat steps 3–4.
+**Updating:** `git pull`, raise `"version"` in `manifest.json` (Mozilla refuses to sign the same version twice), then run the script again.
 
 ---
 
