@@ -1,0 +1,73 @@
+/* X-Wall in-feed styles. Injected into x.com, so everything is scoped to
+ * .xwall-* classes and never touches x.com's own elements beyond hiding.
+ * Theme follows x.com's own setting (light / dim / lights out), which the
+ * page hook mirrors onto <html data-xwall-theme>. */
+
+.xwall-hidden > :not(.xwall-ph),
+.xwall-removed > * {
+  display: none !important;
+}
+
+.xwall-ph {
+  --xw-text: oklch(0.47 0.012 255);
+  --xw-btn-bg: oklch(0.942 0.005 255);
+  --xw-btn-bg-hover: oklch(0.902 0.007 255);
+  --xw-btn-text: oklch(0.22 0.012 255);
+  --xw-focus: oklch(0.5 0.1 165);
+  --xw-divider: oklch(0.902 0.007 255);
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-block-size: 44px;
+  padding-block: 6px;
+  padding-inline: 16px 12px;
+  border-block-end: 1px solid var(--xw-divider);
+  color: var(--xw-text);
+  font: 400 13px / 1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+html[data-xwall-theme="dark"] .xwall-ph {
+  --xw-text: oklch(0.76 0.01 255);
+  --xw-btn-bg: oklch(0.3 0.008 255);
+  --xw-btn-bg-hover: oklch(0.36 0.009 255);
+  --xw-btn-text: oklch(0.95 0.004 255);
+  --xw-focus: oklch(0.8 0.1 165);
+  --xw-divider: oklch(0.33 0.009 255);
+}
+
+.xwall-ph-text {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.xwall-ph-show {
+  appearance: none;
+  flex: none;
+  border: 0;
+  min-block-size: 32px;
+  padding-inline: 12px;
+  border-radius: 999px;
+  background: var(--xw-btn-bg);
+  color: var(--xw-btn-text);
+  font: 500 13px / 1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  cursor: pointer;
+  transition-property: background-color, scale;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
+}
+.xwall-ph-show:active { scale: 0.96; }
+.xwall-ph-show:focus-visible { outline: 2px solid var(--xw-focus); outline-offset: 2px; }
+@media (hover: hover) {
+  .xwall-ph-show:hover { background: var(--xw-btn-bg-hover); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xwall-ph-show { transition-duration: 0s; }
+  .xwall-ph-show:active { scale: none; }
+}
+@media (forced-colors: active) {
+  .xwall-ph-show { border: 1px solid ButtonText; }
+}

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>X-Wall</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <symbol id="i-close" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 16 16"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <header class="top">
+    <h1 class="wordmark">X-Wall</h1>
+    <label class="switch-row" for="enabled">
+      <span id="enabled-label">Filtering</span>
+      <input type="checkbox" role="switch" id="enabled" class="switch">
+    </label>
+  </header>
+
+  <main>
+    <p class="summary" id="summary" role="status" aria-live="polite"></p>
+
+    <section aria-labelledby="rules-h">
+      <h2 id="rules-h">Rules</h2>
+      <p class="hint">Accounts you follow are always shown. Drag a rule's slider to block it, see it less, or see it more.</p>
+      <ul class="surface rule-list" id="rules"></ul>
+      <p class="empty" id="rules-empty" hidden>No rules yet. Add a country or city below.</p>
+      <div class="undo" id="undo" role="status" aria-live="polite" hidden>
+        <span id="undo-text"></span>
+        <button type="button" class="btn btn-quiet" id="undo-btn">Undo</button>
+      </div>
+
+      <form class="add" id="add-form" novalidate>
+        <fieldset class="segmented">
+          <legend class="visually-hidden">Rule type</legend>
+          <label><input type="radio" name="type" value="country" checked><span>Country</span></label>
+          <label><input type="radio" name="type" value="city"><span>City</span></label>
+          <label><input type="radio" name="type" value="text"><span>Location text</span></label>
+        </fieldset>
+        <div class="add-row">
+          <label class="visually-hidden" for="add-value" id="add-value-label">Country</label>
+          <input id="add-value" name="value" list="add-options" autocomplete="off" spellcheck="false"
+                 placeholder="India" aria-describedby="add-help add-error">
+          <datalist id="add-options"></datalist>
+          <button type="submit" class="btn btn-primary">Add rule</button>
+        </div>
+        <p class="field-help" id="add-help">Uses the country X shows under "Account based in".</p>
+        <p class="field-error" id="add-error" hidden></p>
+      </form>
+    </section>
+
+    <section aria-labelledby="scope-h">
+      <h2 id="scope-h">Where it applies</h2>
+      <div class="surface checks">
+        <label><input type="checkbox" data-scope="home"> For you</label>
+        <label><input type="checkbox" data-scope="following"> Following</label>
+        <label><input type="checkbox" data-scope="replies"> Replies under posts</label>
+        <label><input type="checkbox" data-scope="search"> Search results</label>
+      </div>
+    </section>
+
+    <details class="more">
+      <summary><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg>Options</summary>
+      <div class="surface checks">
+        <label><input type="checkbox" data-opt="exemptFollowing"> Always show accounts I follow</label>
+        <label><input type="checkbox" data-opt="exemptRetweetsByFollowed"> Also show reposts by accounts I follow</label>
+        <label><input type="checkbox" data-opt="useAccountBasedIn"> Look up "Account based in" through my X session</label>
+        <label><input type="checkbox" data-opt="useProfileLocation"> Use profile location text as a fallback</label>
+        <label><input type="checkbox" data-opt="promoteBoosted"> Move "More" posts to the top of each batch</label>
+      </div>
+      <fieldset class="surface radios">
+        <legend>While an account's country is still unknown</legend>
+        <label><input type="radio" name="pendingPolicy" value="show"> Show its posts</label>
+        <label><input type="radio" name="pendingPolicy" value="hide"> Hide them until it's known</label>
+      </fieldset>
+      <fieldset class="surface radios">
+        <legend>Hidden posts</legend>
+        <label><input type="radio" name="hideStyle" value="placeholder"> Leave a one-line note</label>
+        <label><input type="radio" name="hideStyle" value="remove"> Remove completely</label>
+      </fieldset>
+    </details>
+
+    <section aria-labelledby="recent-h">
+      <h2 id="recent-h">Recently hidden</h2>
+      <ul class="surface recent" id="recent"></ul>
+      <p class="empty" id="recent-empty">Nothing hidden yet. Open x.com and scroll your feed.</p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <button type="button" class="btn btn-quiet" id="clear-cache">Forget locations</button>
+    <button type="button" class="btn btn-quiet" id="reset-stats">Reset counts</button>
+  </footer>
+
+  <script src="../src/shared/geo.js"></script>
+  <script src="../src/shared/rules.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

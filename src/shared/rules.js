@@ -1,0 +1,173 @@
+// X-Wall rule engine: given what we know about a post's author, decide
+// whether the post stays, and with what weight.
+//
+// Weights (per rule, 0–400):
+//   0        block: never shown (unless you follow the author)
+//   1–99     fewer: roughly that percentage of their posts is kept
+//   100      neutral
+//   101–400  more: their posts are promoted to the top of each batch and
+//            every other post is thinned so their share of the feed grows by
+//            weight/100.
+//
+// The keep/drop draw is a hash of the post id, so the same post gets the
+// same answer on every reload: nothing flickers in and out.
+(function (root, factory) {
+  const geo = typeof module === "object" && module.exports ? require("./geo.js") : root.XWall.geo;
+  const mod = factory(geo);
+  if (typeof module === "object" && module.exports) module.exports = mod;
+  else (root.XWall = root.XWall || {}).rules = mod;
+})(typeof globalThis !== "undefined" ? globalThis : this, function (geo) {
+  "use strict";
+
+  const NEUTRAL = 100;
+  const MAX_WEIGHT = 400;
+
+  const DEFAULT_SETTINGS = Object.freeze({
+    version: 1,
+    enabled: true,
+    exemptFollowing: true,
+    exemptRetweetsByFollowed: false,
+    useAccountBasedIn: true,
+    useProfileLocation: true,
+    pendingPolicy: "show", // "show" | "hide" while an author's country is unknown
+    hideStyle: "placeholder", // "placeholder" | "remove"
+    promoteBoosted: true,
+    scopes: { home: true, following: true, replies: true, search: false },
+    rules: [{ id: "default-in", type: "country", value: "IN", weight: 0, enabled: true }],
+  });
+
+  function withDefaults(s) {
+    const base = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+    if (!s || typeof s !== "object") return base;
+    const out = { ...base, ...s, scopes: { ...base.scopes, ...(s.scopes || {}) } };
+    out.rules = Array.isArray(s.rules) ? s.rules.map(normalizeRule).filter(Boolean) : base.rules;
+    return out;
+  }
+
+  function normalizeRule(r) {
+    if (!r || typeof r !== "object") return null;
+    const type = ["country", "city", "text"].includes(r.type) ? r.type : null;
+    const value = String(r.value || "").trim();
+    if (!type || !value) return null;
+    const weight = Math.max(0, Math.min(MAX_WEIGHT, Math.round(Number(r.weight))));
+    return {
+      id: String(r.id || `${type}:${value}`),
+      type,
+      value: type === "country" ? (geo.lookupCountry(value) || value.toUpperCase()) : value,
+      weight: Number.isFinite(weight) ? weight : 0,
+      enabled: r.enabled !== false,
+    };
+  }
+
+  /** "Block", "Fewer · 40%", "Normal", "More · 2×" */
+  function describeWeight(w) {
+    if (w <= 0) return { kind: "block", label: "Block" };
+    if (w < NEUTRAL) return { kind: "fewer", label: `Fewer · ${w}%` };
+    if (w === NEUTRAL) return { kind: "normal", label: "Normal" };
+    const x = w / NEUTRAL;
+    return { kind: "more", label: `More · ${Number.isInteger(x) ? x : x.toFixed(1)}×` };
+  }
+
+  /** FNV-1a → [0, 1). Stable per post id. */
+  function unitHash(str) {
+    let h = 0x811c9dc5;
+    const s = String(str);
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 0x01000193);
+    }
+    return (h >>> 0) / 4294967296;
+  }
+
+  /**
+   * Work out where an author is, from the best evidence available.
+   * user: { basedIn?: string|null|undefined, location?: string }
+   *   basedIn === undefined → never looked up; "" or null → looked up, X had none.
+   */
+  function locate(user, settings) {
+    const out = { country: null, source: null, region: null, cities: [], basedInKnown: false };
+    if (!user) return out;
+    if (settings.useAccountBasedIn && user.basedIn !== undefined) {
+      out.basedInKnown = true;
+      const b = geo.parseBasedIn(user.basedIn);
+      if (b.code) { out.country = b.code; out.source = "account"; }
+      else if (b.region) out.region = b.region;
+    }
+    const loc = geo.parseLocation(user.location || "");
+    out.cities = loc.cities;
+    if (!out.country && settings.useProfileLocation && loc.country) {
+      out.country = loc.country;
+      out.source = "profile";
+    }
+    return out;
+  }
+
+  function ruleMatches(rule, user, where) {
+    if (!rule.enabled) return false;
+    if (rule.type === "country") return where.country === rule.value;
+    if (rule.type === "city") return geo.containsPhrase(user.location || "", geo.cityAliases(rule.value));
+    // text: a phrase in the profile location or in X's "based in" label
+    // (handy for region labels such as "South Asia").
+    const p = [geo.normalize(rule.value)];
+    return geo.containsPhrase(user.location || "", p) || geo.containsPhrase(user.basedIn || "", p);
+  }
+
+  const SPECIFICITY = { city: 2, text: 2, country: 1 };
+
+  /** Largest active weight: other posts are thinned against it. */
+  function ceiling(settings) {
+    let max = NEUTRAL;
+    for (const r of settings.rules) if (r.enabled && r.weight > max) max = r.weight;
+    return max;
+  }
+
+  /**
+   * decide({ user, retweeter, postId, scope }, settings)
+   * → { hide, weight, keepProbability, rule, where, pending, reason }
+   */
+  function decide(input, settings) {
+    const { user, retweeter, postId, scope } = input;
+    const keep = (extra) => ({ hide: false, weight: NEUTRAL, keepProbability: 1, rule: null, where: null, pending: false, reason: null, ...extra });
+
+    if (!settings.enabled) return keep({ reason: "disabled" });
+    if (scope && settings.scopes[scope] === false) return keep({ reason: "out-of-scope" });
+    if (!user) return keep({ reason: "no-author" });
+    if (settings.exemptFollowing && user.following === true) return keep({ reason: "following" });
+    if (settings.exemptFollowing && settings.exemptRetweetsByFollowed && retweeter && retweeter.following === true) {
+      return keep({ reason: "following" });
+    }
+
+    const where = locate(user, settings);
+    let best = null;
+    for (const rule of settings.rules) {
+      if (!ruleMatches(rule, user, where)) continue;
+      if (!best
+        || SPECIFICITY[rule.type] > SPECIFICITY[best.type]
+        || (SPECIFICITY[rule.type] === SPECIFICITY[best.type] && rule.weight < best.weight)) best = rule;
+    }
+
+    const hasCountryRules = settings.rules.some(r => r.enabled && r.type === "country");
+    // A profile-text guess can be overturned by X's account country, so the
+    // author still needs a lookup unless a city/text rule settled it.
+    const pending = settings.useAccountBasedIn && hasCountryRules && !where.basedInKnown
+      && !(best && best.type !== "country");
+
+    const weight = best ? best.weight : NEUTRAL;
+    const keepProbability = Math.min(1, weight / ceiling(settings));
+    let hide;
+    if (weight <= 0) hide = true;
+    else if (keepProbability >= 1) hide = false;
+    else hide = unitHash(postId || user.handle || "") >= keepProbability;
+
+    if (!best && pending && settings.pendingPolicy === "hide") hide = true;
+
+    const reason = best ? labelFor(best) : pending ? "pending" : null;
+    return { hide, weight, keepProbability, rule: best, where, pending, reason };
+  }
+
+  function labelFor(rule) {
+    return rule.type === "country" ? geo.countryName(rule.value) : rule.value;
+  }
+
+  return { NEUTRAL, MAX_WEIGHT, DEFAULT_SETTINGS, withDefaults, normalizeRule, describeWeight, unitHash, locate, decide, ceiling, labelFor };
+});

@@ -1,0 +1,13 @@
+{
+  "name": "x-wall",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Browser extension that filters your X feed by where accounts are based.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "contrast": "node scripts/check-contrast.mjs",
+    "icons": "node scripts/make-icons.mjs",
+    "check": "node --test test/*.test.js && node scripts/check-contrast.mjs && node scripts/check-manifest.mjs"
+  }
+}

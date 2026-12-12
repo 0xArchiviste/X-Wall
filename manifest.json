@@ -1,0 +1,44 @@
+{
+  "manifest_version": 3,
+  "name": "X-Wall",
+  "version": "0.1.0",
+  "description": "Filter your X feed by where accounts are based: block a country or city, or see it more or less often.",
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": ["https://x.com/*", "https://twitter.com/*"],
+      "js": ["src/shared/geo.js", "src/shared/rules.js", "src/shared/timeline.js", "src/page/hook.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://x.com/*", "https://twitter.com/*"],
+      "js": ["src/content/bridge.js"],
+      "css": ["src/content/feed.css"],
+      "run_at": "document_start"
+    }
+  ],
+  "action": {
+    "default_title": "X-Wall",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "x-wall@0xarchiviste.github.io",
+      "strict_min_version": "128.0",
+      "data_collection_permissions": { "required": ["none"] }
+    }
+  }
+}
