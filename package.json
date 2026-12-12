@@ -2,12 +2,33 @@
   "name": "x-wall",
   "version": "0.2.0",
   "private": true,
-  "description": "Browser extension that filters your X feed by where accounts are based.",
+  "description": "Browser extension that filters your X feed by where accounts are based and what they post.",
   "license": "MIT",
   "scripts": {
     "test": "node --test test/*.test.js",
     "contrast": "node scripts/check-contrast.mjs",
     "icons": "node scripts/make-icons.mjs",
-    "check": "node --test test/*.test.js && node scripts/check-contrast.mjs && node scripts/check-manifest.mjs"
+    "check": "node --test test/*.test.js && node scripts/check-contrast.mjs && node scripts/check-manifest.mjs",
+    "lint:firefox": "npx --yes web-ext@8 lint",
+    "sign:firefox": "npx --yes web-ext@8 sign --channel=unlisted"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/0xArchiviste/X-Wall"
+  },
+  "webExt": {
+    "sourceDir": ".",
+    "ignoreFiles": [
+      "docs",
+      "test",
+      "scripts",
+      "web-ext-artifacts",
+      "package.json",
+      "package-lock.json",
+      "CHANGELOG.md",
+      "*.md",
+      ".gitignore",
+      ".gitattributes"
+    ]
   }
 }
