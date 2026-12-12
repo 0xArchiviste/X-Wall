@@ -32,6 +32,8 @@
     pendingPolicy: "show", // "show" | "hide" while an author's country is unknown
     hideStyle: "placeholder", // "placeholder" | "remove"
     promoteBoosted: true,
+    keywordsApplyToFollowing: true,
+    appearance: "x", // "x" (inherit X's display mode) | "light" | "dim" | "dark" // keyword rules ignore the "accounts I follow" exemption
     scopes: { home: true, following: true, replies: true, search: false },
     rules: [{ id: "default-in", type: "country", value: "IN", weight: 0, enabled: true }],
   });
@@ -46,7 +48,7 @@
 
   function normalizeRule(r) {
     if (!r || typeof r !== "object") return null;
-    const type = ["country", "city", "text"].includes(r.type) ? r.type : null;
+    const type = ["country", "city", "text", "keyword"].includes(r.type) ? r.type : null;
     const value = String(r.value || "").trim();
     if (!type || !value) return null;
     const weight = Math.max(0, Math.min(MAX_WEIGHT, Math.round(Number(r.weight))));
@@ -57,6 +59,15 @@
       weight: Number.isFinite(weight) ? weight : 0,
       enabled: r.enabled !== false,
     };
+  }
+
+  /**
+   * Keyword matching: case- and accent-insensitive, whole words, phrases
+   * allowed. "#IPL", "ipl" and "IPL!" all match the post text "Go #IPL!".
+   */
+  function keywordMatches(rule, text) {
+    if (!text) return false;
+    return geo.containsPhrase(text, [geo.normalize(rule.value)]);
   }
 
   /** "Block", "Fewer · 40%", "Normal", "More · 2×" */
@@ -130,52 +141,68 @@
   }
 
   /**
-   * decide({ user, retweeter, postId, scope }, settings)
-   * → { hide, weight, keepProbability, rule, where, pending, reason }
+   * decide({ user, retweeter, postId, text, scope }, settings)
+   * → { hide, weight, keepProbability, rule, keywords, where, pending, reason }
+   *
+   * Place rules give a base weight (most specific match wins, accounts you
+   * follow are exempt). Keyword rules then multiply it: each matching keyword
+   * scales by weight/100, and any blocked keyword blocks the post.
    */
   function decide(input, settings) {
-    const { user, retweeter, postId, scope } = input;
-    const keep = (extra) => ({ hide: false, weight: NEUTRAL, keepProbability: 1, rule: null, where: null, pending: false, reason: null, ...extra });
+    const { user, retweeter, postId, scope, text } = input;
+    const keep = (extra) => ({ hide: false, weight: NEUTRAL, keepProbability: 1, rule: null, keywords: [], where: null, pending: false, reason: null, ...extra });
 
     if (!settings.enabled) return keep({ reason: "disabled" });
     if (scope && settings.scopes[scope] === false) return keep({ reason: "out-of-scope" });
     if (!user) return keep({ reason: "no-author" });
-    if (settings.exemptFollowing && user.following === true) return keep({ reason: "following" });
-    if (settings.exemptFollowing && settings.exemptRetweetsByFollowed && retweeter && retweeter.following === true) {
-      return keep({ reason: "following" });
+
+    const followed = settings.exemptFollowing && (user.following === true
+      || (settings.exemptRetweetsByFollowed && retweeter && retweeter.following === true));
+
+    const keywords = followed && !settings.keywordsApplyToFollowing ? []
+      : settings.rules.filter(r => r.enabled && r.type === "keyword" && keywordMatches(r, text));
+
+    let where = null, best = null, pending = false;
+    if (!followed) {
+      where = locate(user, settings);
+      for (const rule of settings.rules) {
+        if (rule.type === "keyword" || !ruleMatches(rule, user, where)) continue;
+        if (!best
+          || SPECIFICITY[rule.type] > SPECIFICITY[best.type]
+          || (SPECIFICITY[rule.type] === SPECIFICITY[best.type] && rule.weight < best.weight)) best = rule;
+      }
+      const hasCountryRules = settings.rules.some(r => r.enabled && r.type === "country");
+      // A profile-text guess can be overturned by X's account country, so the
+      // author still needs a lookup unless a city/text rule settled it.
+      pending = settings.useAccountBasedIn && hasCountryRules && !where.basedInKnown
+        && !(best && best.type !== "country");
     }
+    if (followed && !keywords.length) return keep({ reason: "following" });
 
-    const where = locate(user, settings);
-    let best = null;
-    for (const rule of settings.rules) {
-      if (!ruleMatches(rule, user, where)) continue;
-      if (!best
-        || SPECIFICITY[rule.type] > SPECIFICITY[best.type]
-        || (SPECIFICITY[rule.type] === SPECIFICITY[best.type] && rule.weight < best.weight)) best = rule;
-    }
+    let weight = best ? best.weight : NEUTRAL;
+    for (const k of keywords) weight = weight * k.weight / NEUTRAL;
+    weight = Math.max(0, Math.min(MAX_WEIGHT, Math.round(weight)));
 
-    const hasCountryRules = settings.rules.some(r => r.enabled && r.type === "country");
-    // A profile-text guess can be overturned by X's account country, so the
-    // author still needs a lookup unless a city/text rule settled it.
-    const pending = settings.useAccountBasedIn && hasCountryRules && !where.basedInKnown
-      && !(best && best.type !== "country");
-
-    const weight = best ? best.weight : NEUTRAL;
     const keepProbability = Math.min(1, weight / ceiling(settings));
     let hide;
     if (weight <= 0) hide = true;
     else if (keepProbability >= 1) hide = false;
     else hide = unitHash(postId || user.handle || "") >= keepProbability;
 
-    if (!best && pending && settings.pendingPolicy === "hide") hide = true;
+    if (!best && !keywords.length && pending && settings.pendingPolicy === "hide") hide = true;
 
-    const reason = best ? labelFor(best) : pending ? "pending" : null;
-    return { hide, weight, keepProbability, rule: best, where, pending, reason };
+    // Name whichever rule moved the weight furthest from normal.
+    const movers = [...keywords, best].filter(Boolean);
+    const primary = movers.sort((a, b) => Math.abs(Math.log((b.weight || 0.5) / NEUTRAL)) - Math.abs(Math.log((a.weight || 0.5) / NEUTRAL)))[0] || null;
+    const reason = primary ? labelFor(primary) : pending ? "pending" : null;
+    return { hide, weight, keepProbability, rule: best, keywords, where, pending, reason };
   }
 
   function labelFor(rule) {
-    return rule.type === "country" ? geo.countryName(rule.value) : rule.value;
+    if (rule.type === "country") return geo.countryName(rule.value);
+    if (rule.type === "keyword") return `“${rule.value}”`;
+    return rule.value;
   }
 
-  return { NEUTRAL, MAX_WEIGHT, DEFAULT_SETTINGS, withDefaults, normalizeRule, describeWeight, unitHash, locate, decide, ceiling, labelFor };
+  return { NEUTRAL, MAX_WEIGHT, DEFAULT_SETTINGS, withDefaults, normalizeRule, describeWeight, unitHash, locate, decide, ceiling, labelFor, keywordMatches };
 });

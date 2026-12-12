@@ -69,6 +69,8 @@
       saveUsers();
     } else if (type === "stats" && payload) {
       addStats(payload);
+    } else if (type === "look" && payload && typeof payload.mode === "string") {
+      api.storage.local.set({ xwallLook: payload }).catch(() => {});
     } else if (type === "status" && payload) {
       api.storage.local.set({ xwallStatus: payload }).catch(() => {});
     }

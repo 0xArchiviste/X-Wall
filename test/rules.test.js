@@ -138,3 +138,43 @@ test("names that are also ordinary words don't count as cities", () => {
     assert.equal(decide({ handle: "a", location: loc }).hide, false, loc);
   }
 });
+
+// ---------- keyword rules ----------
+const kw = (value, weight, extra = []) => S({ rules: [{ type: "keyword", value, weight }, ...extra] });
+
+test("a blocked keyword hides the post, whole words only, case and # ignored", () => {
+  const s = kw("crypto", 0);
+  assert.equal(decide({ handle: "a" }, s, { text: "New #Crypto drop!" }).hide, true);
+  assert.equal(decide({ handle: "a" }, s, { text: "cryptography is fun" }).hide, false);
+  assert.equal(decide({ handle: "a" }, s, { text: "nothing here" }).hide, false);
+});
+
+test("keyword phrases match as phrases", () => {
+  const s = kw("crypto giveaway", 0);
+  assert.equal(decide({ handle: "a" }, s, { text: "Huge CRYPTO giveaway today" }).hide, true);
+  assert.equal(decide({ handle: "a" }, s, { text: "giveaway of crypto" }).hide, false);
+});
+
+test("keyword rules apply to followed accounts unless switched off", () => {
+  const s = kw("spoilers", 0);
+  assert.equal(decide({ handle: "a", following: true }, s, { text: "spoilers ahead" }).hide, true);
+  const off = R.withDefaults({ ...s, keywordsApplyToFollowing: false });
+  assert.equal(decide({ handle: "a", following: true }, off, { text: "spoilers ahead" }).hide, false);
+});
+
+test("keyword weights multiply place weights", () => {
+  const s = kw("cricket", 200, [{ type: "country", value: "AU", weight: 50 }]);
+  const d = decide({ handle: "a", basedIn: "Australia" }, s, { text: "cricket at the MCG" });
+  assert.equal(d.weight, 100);
+  // A blocked country stays blocked whatever the keyword says.
+  const d2 = decide({ handle: "b", basedIn: "India" }, kw("cricket", 400, [{ type: "country", value: "IN", weight: 0 }]), { text: "cricket" });
+  assert.equal(d2.hide, true);
+});
+
+test("a boosted keyword thins other posts and names itself as the reason", () => {
+  const s = kw("rust", 300);
+  const d = decide({ handle: "a", basedIn: "" }, s, { text: "learning Rust" });
+  assert.equal(d.hide, false);
+  assert.equal(d.weight, 300);
+  assert.equal(d.reason, "“rust”");
+});

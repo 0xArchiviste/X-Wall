@@ -1,67 +1,37 @@
-/* X-Wall design tokens.
- *
- * Built on the midas-touch design skills (better-colors / better-ui):
- *  - oklch, role-defined 12-step ramps (Radix model): one neutral, one accent,
- *    no status ramps (the product renders none).
- *  - Primitives (--neutral-N, --accent-N) are never used in components; only
- *    the semantic tier below is.
- *  - Theme switches by prefers-color-scheme only, one mechanism throughout.
- *  - Contrast pairs are measured by scripts/check-contrast.mjs, not guessed.
+/* X-Wall layout tokens. Colours are not declared here: they are built at
+ * runtime from X's own palette (src/shared/theme.js) so the popup matches
+ * whichever X display mode and accent you use, and are applied as inline
+ * custom properties on <html> by popup.js (and before first paint by
+ * theme-boot.js). The values below are only the light fallback used if
+ * scripts fail.
  */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
-  /* Neutral: cool, low chroma, hue 255 held across the ramp. */
-  --neutral-1: oklch(0.995 0.001 255);
-  --neutral-2: oklch(0.982 0.003 255);
-  --neutral-3: oklch(0.962 0.004 255);
-  --neutral-4: oklch(0.942 0.005 255);
-  --neutral-5: oklch(0.925 0.006 255);
-  --neutral-6: oklch(0.902 0.007 255);
-  --neutral-7: oklch(0.868 0.008 255);
-  --neutral-8: oklch(0.64 0.011 255);
-  --neutral-9: oklch(0.58 0.012 255);
-  --neutral-10: oklch(0.53 0.012 255);
-  --neutral-11: oklch(0.47 0.012 255);
-  --neutral-12: oklch(0.22 0.012 255);
+  --color-bg-page: #ffffff;
+  --color-bg-surface: #f7f9f9;
+  --color-bg-control: #eff3f4;
+  --color-bg-control-hover: #e1e8ed;
+  --color-bg-control-active: #d6dee3;
+  --color-border-separator: #eff3f4;
+  --color-border-input: #8a98a3;
+  --color-text-primary: #0f1419;
+  --color-text-secondary: #536471;
+  --color-bg-inverse: #0f1419;
+  --color-text-inverse: #ffffff;
+  --color-action-bg: #0f1419;
+  --color-action-bg-hover: #272c30;
+  --color-action-text: #ffffff;
+  --color-accent-solid: #1a8cd8;
+  --color-accent-text: #1a75b6;
+  --color-focus-ring: #1a8cd8;
+  --color-switch-off: #536471;
+  --color-switch-knob: #ffffff;
+  --shadow-border: 0px 0px 0px 1px rgb(0 0 0 / 0.06), 0px 1px 2px -1px rgb(0 0 0 / 0.06), 0px 2px 4px 0px rgb(0 0 0 / 0.04);
+  --shadow-border-hover: 0px 0px 0px 1px rgb(0 0 0 / 0.08), 0px 1px 2px -1px rgb(0 0 0 / 0.08), 0px 2px 4px 0px rgb(0 0 0 / 0.06);
 
-  /* Accent: deep green, hue 165 (well clear of X's own blue at ~240). */
-  --accent-3: oklch(0.955 0.03 165);
-  --accent-4: oklch(0.93 0.045 165);
-  --accent-8: oklch(0.7 0.1 165);
-  --accent-9: oklch(0.5 0.1 165);
-  --accent-10: oklch(0.45 0.095 165);
-  --accent-11: oklch(0.45 0.09 165);
-  --accent-12: oklch(0.27 0.05 165);
-
-  /* Semantic tier: the only tokens components reference. */
-  --color-bg-page: var(--neutral-2);
-  --color-bg-surface: var(--neutral-1);
-  --color-bg-control: var(--neutral-3);
-  --color-bg-control-hover: var(--neutral-4);
-  --color-bg-control-active: var(--neutral-5);
-  --color-border-separator: var(--neutral-6);
-  --color-border-input: var(--neutral-8);
-  --color-text-primary: var(--neutral-12);
-  --color-text-secondary: var(--neutral-11);
-  --color-text-inverse: var(--neutral-1);
-  --color-bg-inverse: var(--neutral-12);
-  --color-accent-solid: var(--accent-9);
-  --color-accent-solid-hover: var(--accent-10);
-  --color-text-on-accent: var(--neutral-1);
-  --color-accent-subtle: var(--accent-3);
-  --color-accent-text: var(--accent-11);
-  --color-focus-ring: var(--accent-9);
-  --color-switch-off: var(--neutral-8);
-
-  --shadow-border:
-    0px 0px 0px 1px oklch(0 0 0 / 0.06),
-    0px 1px 2px -1px oklch(0 0 0 / 0.06),
-    0px 2px 4px 0px oklch(0 0 0 / 0.04);
-  --shadow-border-hover:
-    0px 0px 0px 1px oklch(0 0 0 / 0.08),
-    0px 1px 2px -1px oklch(0 0 0 / 0.08),
-    0px 2px 4px 0px oklch(0 0 0 / 0.06);
+  /* X's font when X-Wall has seen it on x.com, else the platform UI font. */
+  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 
   /* Type scale, named by use. */
   --text-title: 17px;
@@ -76,45 +46,11 @@
   --space-4: 16px;
   --space-6: 24px;
 
-  /* Radii are concentric: surface (12) = row (8) + inset (4). */
-  --radius-surface: 12px;
+  /* Radii are concentric: surface (16) = row (12) + inset (4). */
+  --radius-surface: 16px;
   --surface-inset: 4px;
-  --radius-control: 8px;
+  --radius-control: 12px;
 
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
   --duration-fast: 150ms;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --neutral-1: oklch(0.17 0.004 255);
-    --neutral-2: oklch(0.2 0.005 255);
-    --neutral-3: oklch(0.235 0.006 255);
-    --neutral-4: oklch(0.265 0.007 255);
-    --neutral-5: oklch(0.295 0.008 255);
-    --neutral-6: oklch(0.33 0.009 255);
-    --neutral-7: oklch(0.385 0.01 255);
-    --neutral-8: oklch(0.52 0.012 255);
-    --neutral-9: oklch(0.58 0.012 255);
-    --neutral-10: oklch(0.63 0.012 255);
-    --neutral-11: oklch(0.76 0.01 255);
-    --neutral-12: oklch(0.95 0.004 255);
-
-    /* Dark accent: less vivid than a mechanical inversion. */
-    --accent-3: oklch(0.26 0.035 165);
-    --accent-4: oklch(0.3 0.045 165);
-    --accent-8: oklch(0.5 0.08 165);
-    --accent-9: oklch(0.74 0.12 165);
-    --accent-10: oklch(0.79 0.11 165);
-    --accent-11: oklch(0.8 0.1 165);
-    --accent-12: oklch(0.93 0.04 165);
-
-    --color-bg-page: var(--neutral-1);
-    --color-bg-surface: var(--neutral-2);
-    --color-text-on-accent: var(--neutral-1);
-    --color-focus-ring: var(--accent-11);
-
-    --shadow-border: 0 0 0 1px oklch(1 0 0 / 0.08);
-    --shadow-border-hover: 0 0 0 1px oklch(1 0 0 / 0.13);
-  }
 }

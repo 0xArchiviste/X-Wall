@@ -112,3 +112,23 @@ test("non-timeline operations are only harvested", () => {
   assert.equal(T.transform(payload, "UserByScreenName", ctxFor(R.withDefaults(null), seen)), false);
   assert.equal(seen[0].handle, "abc");
 });
+
+test("post text includes long-form note text and the quoted post", () => {
+  const quoted = tweet("41", newUser("q", "Paris"), { full_text: "quoted crypto giveaway" });
+  const t = tweet("40", newUser("p", "Paris"), { full_text: "short…" });
+  t.note_tweet = { note_tweet_results: { result: { text: "the long version" } } };
+  t.quoted_status_result = { result: quoted };
+  const post = T.postFromItem({ itemType: "TimelineTweet", tweet_results: { result: t } });
+  assert.match(post.text, /the long version/);
+  assert.match(post.text, /quoted crypto giveaway/);
+});
+
+test("keyword rules filter a timeline", () => {
+  const s = R.withDefaults({ rules: [{ type: "keyword", value: "giveaway", weight: 0 }] });
+  const payload = home([
+    item("50", tweet("50", newUser("a", "Paris"), { full_text: "Big GIVEAWAY!!" }), "2"),
+    item("51", tweet("51", newUser("b", "Paris"), { full_text: "hello" }), "1"),
+  ]);
+  T.transform(payload, "HomeTimeline", { decide: (post, scope) => R.decide({ user: post.author, postId: post.postId, text: post.text, scope }, s) });
+  assert.deepEqual(payload.data.home.home_timeline_urt.instructions[0].entries.map(e => e.entryId), ["tweet-51"]);
+});

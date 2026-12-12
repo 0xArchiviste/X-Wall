@@ -16,7 +16,7 @@ body {
   padding: var(--space-4);
   background: var(--color-bg-page);
   color: var(--color-text-primary);
-  font: 400 var(--text-body) / 1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font: 400 var(--text-body) / 1.45 var(--font-ui);
 }
 
 h1, h2, p { margin: 0; }
@@ -83,8 +83,8 @@ fieldset { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
   inline-size: 16px;
   block-size: 16px;
   border-radius: 8px;
-  background: var(--color-bg-surface);
-  box-shadow: 0 1px 2px oklch(0 0 0 / 0.2);
+  background: var(--color-switch-knob);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
   transition-property: translate;
   transition-duration: var(--duration-fast);
   transition-timing-function: var(--ease-out);
@@ -213,8 +213,9 @@ h2 {
 .btn:active { scale: 0.96; }
 
 .btn-primary {
-  background: var(--color-accent-solid);
-  color: var(--color-text-on-accent);
+  border-radius: 9999px;
+  background: var(--color-action-bg);
+  color: var(--color-action-text);
   font-weight: 600;
   padding-inline: var(--space-4);
 }
@@ -244,7 +245,7 @@ h2 {
 .icon-btn:active { scale: 0.96; }
 
 @media (hover: hover) {
-  .btn-primary:hover { background: var(--color-accent-solid-hover); }
+  .btn-primary:hover { background: var(--color-action-bg-hover); }
   .btn-quiet:hover { background: var(--color-bg-control-hover); }
   .icon-btn:hover { background: var(--color-bg-control-hover); color: var(--color-text-primary); }
   .surface.rule-list:hover { box-shadow: var(--shadow-border-hover); }
@@ -270,7 +271,7 @@ h2 {
   display: flex;
   gap: 2px;
   padding: 2px;
-  border-radius: 10px; /* concentric: 8 + 2 */
+  border-radius: 14px; /* concentric: 12 + 2 */
   background: var(--color-bg-control);
   margin-block-end: var(--space-2);
 }
@@ -427,3 +428,6 @@ h2 {
 
 /* No transitions on first paint (better-ui: skip animation on page load). */
 .preload *, .preload *::before, .preload *::after { transition: none !important; }
+
+/* Appearance note under the theme switcher. */
+.appearance-note { margin-block-start: var(--space-2); }

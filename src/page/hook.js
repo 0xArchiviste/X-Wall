@@ -16,7 +16,7 @@
   const XW = globalThis.XWall;
   if (!XW || XW.hooked) return;
   XW.hooked = true;
-  const { rules, timeline } = XW;
+  const { rules, timeline, theme: xtheme, color } = XW;
 
   const CHANNEL = "xwall";
   const LOOKUP_GAP_MS = 1600;
@@ -97,7 +97,7 @@
   function decidePost(post, scope) {
     const user = post.author ? view(post.author.handle, post.author) : null;
     const retweeter = post.retweeter ? view(post.retweeter.handle, post.retweeter) : null;
-    const d = rules.decide({ user, retweeter, postId: post.postId, scope }, settings);
+    const d = rules.decide({ user, retweeter, postId: post.postId, text: post.text, scope }, settings);
     if (d.pending && user) enqueue(user.handle);
     return d;
   }
@@ -367,6 +367,10 @@
     return m ? m[1] : null;
   }
 
+  function textOfArticle(article) {
+    return [...article.querySelectorAll('[data-testid="tweetText"]')].map(n => n.textContent).join("\n");
+  }
+
   function placeholderFor(cell, handle, d) {
     let ph = cell.querySelector(":scope > .xwall-ph");
     if (!ph) {
@@ -387,7 +391,9 @@
       ph.append(text, btn);
       cell.prepend(ph);
     }
-    const why = d.reason === "pending" ? "checking where this account is based" : d.weight === 0 ? d.reason : `${d.reason}, shown less often`;
+    const why = d.reason === "pending" ? "checking where this account is based"
+      : d.weight === 0 ? (d.keywords.length ? `mentions ${d.reason}` : d.reason)
+      : `${d.reason}, shown less often`;
     // Only write on change: our own mutations re-trigger the observer.
     const label = `Hidden by X-Wall · @${handle} · ${why}`;
     const span = ph.querySelector(".xwall-ph-text");
@@ -408,18 +414,86 @@
     cell.querySelector(":scope > .xwall-ph")?.remove();
   }
 
-  // Mirror x.com's own theme (light / dim / lights out) for feed.css.
-  function syncTheme() {
-    const m = document.body && /(\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/.exec(getComputedStyle(document.body).backgroundColor);
-    if (!m || m[4] === "0") return; // transparent: x.com hasn't themed yet
-    const lum = (0.2126 * m[1] + 0.7152 * m[2] + 0.0722 * m[3]) / 255;
-    const theme = lum < 0.5 ? "dark" : "light";
-    if (document.documentElement.dataset.xwallTheme !== theme) document.documentElement.dataset.xwallTheme = theme;
+  // ---------- X's look: display mode, accent and font ----------
+  // Mirrored onto <html> for feed.css, and sent to the popup so it can dress
+  // itself the same way.
+  let lastLook = "";
+  let lookCheckedAt = 0;
+
+  function sampleAccent() {
+    // Links inside posts and the selected tab's underline use X's accent.
+    const candidates = [
+      ...document.querySelectorAll('[data-testid="tweetText"] a[href*="/hashtag/"], [data-testid="tweetText"] a[href^="/"]'),
+    ].slice(0, 6).map(a => getComputedStyle(a).color);
+    for (const tab of document.querySelectorAll('[role="tab"][aria-selected="true"]')) {
+      for (const d of tab.querySelectorAll("div")) {
+        const cs = getComputedStyle(d);
+        if (parseFloat(cs.height) <= 6) candidates.push(cs.backgroundColor);
+      }
+    }
+    for (const c of candidates) {
+      const snapped = xtheme.snapAccent(c);
+      if (snapped) return snapped;
+    }
+    return null;
+  }
+
+  function fontFaces() {
+    const faces = [];
+    for (const sheet of document.styleSheets) {
+      let rules;
+      try { rules = sheet.cssRules; } catch { continue; } // cross-origin sheet
+      for (const r of rules || []) {
+        if (!(r instanceof CSSFontFaceRule)) continue;
+        const family = r.style.getPropertyValue("font-family").replace(/["']/g, "").trim();
+        if (!/chirp/i.test(family)) continue;
+        const base = sheet.href || location.href;
+        const src = r.style.getPropertyValue("src").replace(/url\((["']?)([^"')]+)\1\)/g, (_, q, u) => {
+          try { return `url("${new URL(u, base).href}")`; } catch { return `url("${u}")`; }
+        });
+        if (/^url\("https:\/\/[^"]+"\)/.test(src.trim())) {
+          faces.push({ family, src, weight: r.style.getPropertyValue("font-weight") || "400", style: r.style.getPropertyValue("font-style") || "normal" });
+        }
+        if (faces.length >= 6) return faces;
+      }
+    }
+    if (!faces.length) {
+      // Fallback: the font files the page has already fetched.
+      for (const e of performance.getEntriesByType("resource")) {
+        const m = /chirp-?([a-z]+)[^/]*\.woff2/i.exec(e.name);
+        if (!m) continue;
+        const weight = { regular: "400", medium: "500", bold: "700", heavy: "800", extended: "800" }[m[1].toLowerCase()] || "400";
+        faces.push({ family: "TwitterChirp", src: `url("${e.name}") format("woff2")`, weight, style: "normal" });
+      }
+    }
+    return faces;
+  }
+
+  function syncLook() {
+    if (!document.body || Date.now() - lookCheckedAt < 2000) return;
+    lookCheckedAt = Date.now();
+    const bg = color.parse(getComputedStyle(document.body).backgroundColor);
+    if (!bg) return; // transparent: x.com hasn't themed yet
+    const mode = xtheme.modeFromBackground(color.toHex(bg));
+    const root = document.documentElement;
+    if (root.dataset.xwallTheme !== mode) root.dataset.xwallTheme = mode;
+
+    const accent = sampleAccent();
+    if (accent) {
+      const ring = color.ensureContrast(accent, [xtheme.MODES[mode].page, xtheme.MODES[mode].control], 3);
+      if (root.style.getPropertyValue("--xwall-accent") !== ring) root.style.setProperty("--xwall-accent", ring);
+    }
+    const sample = document.querySelector('[data-testid="tweetText"]') || document.body;
+    const fontFamily = getComputedStyle(sample).fontFamily;
+    const sig = `${mode}|${accent}|${fontFamily}`;
+    if (sig === lastLook) return;
+    lastLook = sig;
+    send("look", { mode, accent, fontFamily, faces: fontFaces(), at: Date.now() });
   }
 
   function scan() {
     if (!settings) return;
-    syncTheme();
+    syncLook();
     const scope = pageScope();
     let focal = null;
     if (scope === "replies") {
@@ -438,7 +512,7 @@
       if (!handle) continue;
       const postId = postIdOf(article);
       const rt = retweeterOf(article);
-      const post = { author: { handle }, retweeter: rt ? { handle: rt } : null, postId };
+      const post = { author: { handle }, retweeter: rt ? { handle: rt } : null, postId, text: textOfArticle(article) };
       const d = decidePost(post, scope);
       if (d.hide) { hide(cell, handle, d); countHidden(d, handle, postId); }
       else unhide(cell);

@@ -66,7 +66,7 @@ function makeWindow() {
 function load(win) {
   const ctx = vm.createContext(win);
   win.__self = vm.runInContext("globalThis", ctx); // vm hands scripts a proxy of the sandbox
-  for (const f of ["src/shared/geo.js", "src/shared/rules.js", "src/shared/timeline.js", "src/page/hook.js"]) {
+  for (const f of ["src/shared/geo.js", "src/shared/rules.js", "src/shared/timeline.js", "src/shared/color.js", "src/shared/theme.js", "src/page/hook.js"]) {
     vm.runInContext(fs.readFileSync(path.join(__dirname, "..", f), "utf8"), ctx, { filename: f });
   }
   return ctx;

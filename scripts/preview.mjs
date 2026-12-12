@@ -1,6 +1,6 @@
 // Dev preview for the popup outside the extension: serves the repo and
 // injects an in-memory chrome.storage shim with demo data into popup.html.
-// Usage: node scripts/preview.mjs [port]  →  http://localhost:PORT/popup/popup.html
+// Usage: node scripts/preview.mjs [port]  →  http://localhost:PORT/popup/popup.html[?mode=dim&accent=%23f91880]
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
@@ -18,7 +18,8 @@ const SHIM = `<script>
       { id: "a", type: "country", value: "IN", weight: 0 },
       { id: "b", type: "city", value: "Bengaluru", weight: 100 },
       { id: "c", type: "country", value: "JP", weight: 250 },
-      { id: "d", type: "text", value: "South Asia", weight: 40 }
+      { id: "d", type: "text", value: "South Asia", weight: 40 },
+      { id: "e", type: "keyword", value: "crypto giveaway", weight: 0 }
     ] },
     xwallStats: { since: now - 3 * 864e5, total: 1284, byReason: {}, recent: [
       { handle: "chai_and_code", reason: "India", at: now - 40e3 },
@@ -28,6 +29,9 @@ const SHIM = `<script>
     ] },
     xwallUsers: Object.fromEntries(Array.from({ length: 412 }, (_, i) => ["u" + i, { bt: 1 }]))
   };
+  // ?mode=light|dim|dark&accent=%23f91880 simulates the look read from x.com.
+  const q = new URLSearchParams(location.search);
+  if (q.get("mode")) data.xwallLook = { mode: q.get("mode"), accent: q.get("accent") || "#1d9bf0", faces: [] };
   const listeners = [];
   const clone = v => v === undefined ? v : JSON.parse(JSON.stringify(v));
   window.chrome = { storage: { local: {

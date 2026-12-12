@@ -1,13 +1,13 @@
 {
   "manifest_version": 3,
   "name": "X-Wall",
-  "version": "0.1.0",
-  "description": "Filter your X feed by where accounts are based: block a country or city, or see it more or less often.",
+  "version": "0.2.0",
+  "description": "Filter your X feed by where accounts are based and what they post: block or tune countries, cities and keywords.",
   "permissions": ["storage"],
   "content_scripts": [
     {
       "matches": ["https://x.com/*", "https://twitter.com/*"],
-      "js": ["src/shared/geo.js", "src/shared/rules.js", "src/shared/timeline.js", "src/page/hook.js"],
+      "js": ["src/shared/geo.js", "src/shared/rules.js", "src/shared/timeline.js", "src/shared/color.js", "src/shared/theme.js", "src/page/hook.js"],
       "run_at": "document_start",
       "world": "MAIN"
     },

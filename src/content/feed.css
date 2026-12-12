@@ -1,7 +1,10 @@
 /* X-Wall in-feed styles. Injected into x.com, so everything is scoped to
  * .xwall-* classes and never touches x.com's own elements beyond hiding.
- * Theme follows x.com's own setting (light / dim / lights out), which the
- * page hook mirrors onto <html data-xwall-theme>. */
+ *
+ * The note matches x.com exactly: its Chirp font and the palette of whichever
+ * display mode is active (Light, Dim, Lights out). The page hook mirrors the
+ * mode onto <html data-xwall-theme> and X's accent onto --xwall-accent
+ * (already contrast-adjusted for the focus ring). */
 
 .xwall-hidden > :not(.xwall-ph),
 .xwall-removed > * {
@@ -9,13 +12,6 @@
 }
 
 .xwall-ph {
-  --xw-text: oklch(0.47 0.012 255);
-  --xw-btn-bg: oklch(0.942 0.005 255);
-  --xw-btn-bg-hover: oklch(0.902 0.007 255);
-  --xw-btn-text: oklch(0.22 0.012 255);
-  --xw-focus: oklch(0.5 0.1 165);
-  --xw-divider: oklch(0.902 0.007 255);
-
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -25,17 +21,31 @@
   padding-inline: 16px 12px;
   border-block-end: 1px solid var(--xw-divider);
   color: var(--xw-text);
-  font: 400 13px / 1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font: 400 13px / 1.35 TwitterChirp, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
+html[data-xwall-theme="light"] .xwall-ph,
+html:not([data-xwall-theme]) .xwall-ph {
+  --xw-text: #536471;
+  --xw-btn-bg: #eff3f4;
+  --xw-btn-bg-hover: #e1e8ed;
+  --xw-btn-text: #0f1419;
+  --xw-divider: #eff3f4;
+}
+html[data-xwall-theme="dim"] .xwall-ph {
+  --xw-text: #8b98a5;
+  --xw-btn-bg: #273340;
+  --xw-btn-bg-hover: #2f3d4b;
+  --xw-btn-text: #f7f9f9;
+  --xw-divider: #38444d;
+}
 html[data-xwall-theme="dark"] .xwall-ph {
-  --xw-text: oklch(0.76 0.01 255);
-  --xw-btn-bg: oklch(0.3 0.008 255);
-  --xw-btn-bg-hover: oklch(0.36 0.009 255);
-  --xw-btn-text: oklch(0.95 0.004 255);
-  --xw-focus: oklch(0.8 0.1 165);
-  --xw-divider: oklch(0.33 0.009 255);
+  --xw-text: #71767b;
+  --xw-btn-bg: #202327;
+  --xw-btn-bg-hover: #2a2d32;
+  --xw-btn-text: #e7e9ea;
+  --xw-divider: #2f3336;
 }
 
 .xwall-ph-text {
@@ -49,18 +59,18 @@ html[data-xwall-theme="dark"] .xwall-ph {
   flex: none;
   border: 0;
   min-block-size: 32px;
-  padding-inline: 12px;
-  border-radius: 999px;
+  padding-inline: 16px;
+  border-radius: 9999px;
   background: var(--xw-btn-bg);
   color: var(--xw-btn-text);
-  font: 500 13px / 1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font: 700 14px / 1 TwitterChirp, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   cursor: pointer;
   transition-property: background-color, scale;
   transition-duration: 150ms;
   transition-timing-function: ease-out;
 }
 .xwall-ph-show:active { scale: 0.96; }
-.xwall-ph-show:focus-visible { outline: 2px solid var(--xw-focus); outline-offset: 2px; }
+.xwall-ph-show:focus-visible { outline: 2px solid var(--xwall-accent, #1d9bf0); outline-offset: 2px; }
 @media (hover: hover) {
   .xwall-ph-show:hover { background: var(--xw-btn-bg-hover); }
 }

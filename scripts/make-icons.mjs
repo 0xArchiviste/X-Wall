@@ -2,10 +2,11 @@
 // course in the accent green. No dependencies (hand-rolled PNG encoder).
 import { deflateSync } from "node:zlib";
 import { writeFileSync, mkdirSync } from "node:fs";
-import { oklchToRgb } from "./color.mjs";
+import { createRequire } from "node:module";
+const { oklchToRgb } = createRequire(import.meta.url)("../src/shared/color.js");
 
-const INK = oklchToRgb(0.22, 0.012, 255).map(v => Math.round(v * 255));
-const BRICK = oklchToRgb(0.74, 0.12, 165).map(v => Math.round(v * 255));
+const INK = oklchToRgb([0.22, 0.012, 255]).map(v => Math.round(v * 255));
+const BRICK = oklchToRgb([0.74, 0.12, 165]).map(v => Math.round(v * 255));
 
 function crc32(buf) {
   let c, crc = ~0;

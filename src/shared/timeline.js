@@ -53,7 +53,17 @@
     return t.legacy || t.core ? t : null;
   }
 
-  /** { author, retweeter, postId } for a TimelineTweet item, or null. */
+  /** Full post text: long-form "note" text when present, plus any quoted post. */
+  function textOf(t, depth = 0) {
+    if (!t) return "";
+    const note = t.note_tweet && t.note_tweet.note_tweet_results && t.note_tweet.note_tweet_results.result;
+    let text = (note && note.text) || (t.legacy && t.legacy.full_text) || "";
+    const quoted = depth === 0 && unwrapTweet(t.quoted_status_result && t.quoted_status_result.result);
+    if (quoted) text += "\n" + textOf(quoted, 1);
+    return text;
+  }
+
+  /** { author, retweeter, postId, text } for a TimelineTweet item, or null. */
   function postFromItem(itemContent) {
     if (!itemContent || itemContent.itemType !== "TimelineTweet") return null;
     if (itemContent.promotedMetadata) return null; // ads are X's business, not ours
@@ -66,9 +76,10 @@
         author: userFromResult(original.core && original.core.user_results && original.core.user_results.result),
         retweeter: author,
         postId: original.rest_id || tweet.rest_id,
+        text: textOf(original),
       };
     }
-    return { author, retweeter: null, postId: tweet.rest_id };
+    return { author, retweeter: null, postId: tweet.rest_id, text: textOf(tweet) };
   }
 
   /** Visit every User object in a payload (any operation) so we learn
@@ -192,5 +203,5 @@
     return changed;
   }
 
-  return { OPERATIONS, operationFromUrl, userFromResult, postFromItem, harvestUsers, transform, compareSortIndex };
+  return { OPERATIONS, operationFromUrl, userFromResult, postFromItem, textOf, harvestUsers, transform, compareSortIndex };
 });

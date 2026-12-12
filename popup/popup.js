@@ -2,7 +2,7 @@
 (() => {
   "use strict";
   const api = globalThis.browser ?? globalThis.chrome;
-  const { geo, rules: R } = globalThis.XWall;
+  const { geo, rules: R, theme: T, color: C } = globalThis.XWall;
   const KEY = "xwallSettings";
   const $ = (s) => document.querySelector(s);
 
@@ -33,6 +33,7 @@
       const parent = settings.rules.some(r => r.type === "country" && r.value === cc && r.enabled);
       return parent ? `City · overrides ${geo.countryName(cc)}` : `City in ${geo.countryName(cc)}`;
     }
+    if (rule.type === "keyword") return "Keyword in posts";
     return "Location text";
   }
   function titleFor(rule) {
@@ -141,9 +142,10 @@
     country: 'Covers every city in it. Uses the country X shows under "Account based in", or any place in it named in a profile.',
     city: "Matches the city in an account's profile location, and overrides its country's rule.",
     text: 'Matches any phrase in the profile location or X\'s "based in" label, such as "South Asia".',
+    keyword: "Matches whole words or phrases in the post, its quote and long-form text. Case and # don't matter. Weights combine with place rules.",
   };
-  const PLACEHOLDER = { country: "India", city: "Bengaluru", text: "South Asia" };
-  const LABEL = { country: "Country", city: "City", text: "Location text" };
+  const PLACEHOLDER = { country: "India", city: "Bengaluru", text: "South Asia", keyword: "cricket" };
+  const LABEL = { country: "Country", city: "City", text: "Location text", keyword: "Keyword" };
 
   function currentType() {
     return document.querySelector('input[name="type"]:checked').value;
@@ -208,7 +210,7 @@
     $("#enabled").checked = settings.enabled;
     for (const el of document.querySelectorAll("[data-scope]")) el.checked = settings.scopes[el.dataset.scope] !== false;
     for (const el of document.querySelectorAll("[data-opt]")) el.checked = Boolean(settings[el.dataset.opt]);
-    for (const name of ["pendingPolicy", "hideStyle"]) {
+    for (const name of ["pendingPolicy", "hideStyle", "appearance"]) {
       const el = document.querySelector(`input[name="${name}"][value="${settings[name]}"]`);
       if (el) el.checked = true;
     }
@@ -227,6 +229,65 @@
       el.addEventListener("change", () => { if (el.checked) { settings[name] = el.value; save(true); } });
     }
   }
+
+  // ---------- appearance: inherit X's look, or override it ----------
+  const FONT_STACK = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  const MODE_NAMES = { light: "Light", dim: "Dim", dark: "Lights out" };
+  let look = null; // { mode, accent, faces } as last seen on x.com
+  const darkQuery = matchMedia("(prefers-color-scheme: dark)");
+
+  // Font data comes from the x.com page, so only accept plain https font URLs
+  // on X's CDN and simple descriptors: nothing that could inject CSS.
+  const SAFE_SRC = /^\s*url\("https:\/\/abs\.twimg\.com\/[^"\s()\\;{}]+"\)(\s*format\("[\w-]+"\))?(\s*,\s*url\("https:\/\/abs\.twimg\.com\/[^"\s()\\;{}]+"\)(\s*format\("[\w-]+"\))?)*\s*$/;
+  function fontCss(faces) {
+    return (faces || [])
+      .filter(f => f && SAFE_SRC.test(f.src) && /^[\w ]{1,40}$/.test(f.family) && /^(\d{3}( \d{3})?|normal|bold)$/.test(f.weight) && /^(normal|italic)$/.test(f.style))
+      .map(f => `@font-face{font-family:"${f.family}";src:${f.src};font-weight:${f.weight};font-style:${f.style};font-display:swap}`)
+      .join("\n");
+  }
+
+  function applyTheme() {
+    const mode = settings.appearance === "x"
+      ? (look && T.MODES[look.mode] ? look.mode : darkQuery.matches ? "dark" : "light")
+      : settings.appearance;
+    const accent = (look && look.accent) || T.ACCENTS.blue;
+    const tokens = T.build(mode, accent);
+    const css = fontCss(look && look.faces);
+    const family = css && (css.match(/font-family:"([^"]+)"/) || [])[1];
+    const stack = family ? `"${family}", ${FONT_STACK}` : FONT_STACK;
+
+    // Swap without every transition firing at once (better-ui recipe).
+    const root = document.documentElement;
+    document.body.classList.add("preload");
+    for (const [k, v] of Object.entries(tokens)) root.style.setProperty(k, v);
+    root.style.colorScheme = mode === "light" ? "light" : "dark";
+    root.dataset.theme = mode;
+    let style = document.getElementById("xwall-font");
+    if (css) {
+      if (!style) { style = document.createElement("style"); style.id = "xwall-font"; document.head.append(style); }
+      if (style.textContent !== css) style.textContent = css;
+    }
+    root.style.setProperty("--font-ui", stack);
+    void document.body.offsetHeight;
+    requestAnimationFrame(() => document.body.classList.remove("preload"));
+
+    try { localStorage.setItem("xwallTheme", JSON.stringify({ mode, tokens, fontCss: css, fontStack: stack })); } catch { /* private mode */ }
+
+    const note = $("#look-note");
+    if (settings.appearance !== "x") note.textContent = `Fixed to ${MODE_NAMES[mode]}. Choose Match X to follow x.com again.`;
+    else if (look) note.textContent = `Following x.com: ${MODE_NAMES[look.mode] || "Light"}${family ? ", in X's font" : ""}.`;
+    else note.textContent = "Open x.com once and X-Wall will pick up its theme, colour and font. Until then it follows your system.";
+  }
+
+  for (const el of document.querySelectorAll('input[name="appearance"]')) {
+    el.addEventListener("change", () => {
+      if (!el.checked) return;
+      settings.appearance = el.value;
+      save(true);
+      applyTheme();
+    });
+  }
+  darkQuery.addEventListener("change", () => { if (settings.appearance === "x" && !look) applyTheme(); });
 
   // ---------- stats ----------
   const nf = new Intl.NumberFormat();
@@ -300,12 +361,15 @@
 
   api.storage.onChanged.addListener((changes, area) => {
     if (area === "local" && (changes.xwallStats || changes.xwallUsers || changes.xwallStatus)) renderStats();
+    if (area === "local" && changes.xwallLook) { look = changes.xwallLook.newValue || null; applyTheme(); }
   });
 
   // ---------- boot ----------
   (async () => {
-    const got = await api.storage.local.get(KEY);
+    const got = await api.storage.local.get([KEY, "xwallLook"]);
     settings = R.withDefaults(got[KEY]);
+    look = got.xwallLook || null;
+    applyTheme();
     if (!got[KEY]) save(true);
     renderOptions();
     renderRules();
