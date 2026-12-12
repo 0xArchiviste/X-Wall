@@ -85,7 +85,11 @@
    *   basedIn === undefined → never looked up; "" or null → looked up, X had none.
    */
   function locate(user, settings) {
-    const out = { country: null, source: null, region: null, cities: [], basedInKnown: false };
+    // countries: every country the account counts as being in. X's account
+    // country is authoritative and stands alone; otherwise every country the
+    // profile mentions counts, directly or through one of its cities
+    // ("London | Mumbai" is both GB and IN).
+    const out = { country: null, countries: [], source: null, region: null, cities: [], basedInKnown: false };
     if (!user) return out;
     if (settings.useAccountBasedIn && user.basedIn !== undefined) {
       out.basedInKnown = true;
@@ -95,8 +99,10 @@
     }
     const loc = geo.parseLocation(user.location || "");
     out.cities = loc.cities;
-    if (!out.country && settings.useProfileLocation && loc.country) {
+    if (out.country) out.countries = [out.country];
+    else if (settings.useProfileLocation && loc.country) {
       out.country = loc.country;
+      out.countries = loc.countries;
       out.source = "profile";
     }
     return out;
@@ -104,7 +110,9 @@
 
   function ruleMatches(rule, user, where) {
     if (!rule.enabled) return false;
-    if (rule.type === "country") return where.country === rule.value;
+    // A country rule covers every city in that country: cities resolve to
+    // their country in geo.parseLocation, so they land in where.countries.
+    if (rule.type === "country") return where.countries.includes(rule.value);
     if (rule.type === "city") return geo.containsPhrase(user.location || "", geo.cityAliases(rule.value));
     // text: a phrase in the profile location or in X's "based in" label
     // (handy for region labels such as "South Asia").

@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="popup.css">
 </head>
-<body>
+<body class="preload">
   <svg width="0" height="0" aria-hidden="true" style="position:absolute">
     <symbol id="i-close" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
     <symbol id="i-chevron" viewBox="0 0 16 16"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -26,7 +26,7 @@
 
     <section aria-labelledby="rules-h">
       <h2 id="rules-h">Rules</h2>
-      <p class="hint">Accounts you follow are always shown. Drag a rule's slider to block it, see it less, or see it more.</p>
+      <p class="hint">A country covers all its cities; a city rule overrides its country. Accounts you follow are always shown.</p>
       <ul class="surface rule-list" id="rules"></ul>
       <p class="empty" id="rules-empty" hidden>No rules yet. Add a country or city below.</p>
       <div class="undo" id="undo" role="status" aria-live="polite" hidden>
@@ -48,7 +48,7 @@
           <datalist id="add-options"></datalist>
           <button type="submit" class="btn btn-primary">Add rule</button>
         </div>
-        <p class="field-help" id="add-help">Uses the country X shows under "Account based in".</p>
+        <p class="field-help" id="add-help">Covers every city in it. Uses the country X shows under "Account based in", or any place in it named in a profile.</p>
         <p class="field-error" id="add-error" hidden></p>
       </form>
     </section>

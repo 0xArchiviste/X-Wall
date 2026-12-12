@@ -46,3 +46,10 @@ test("lookupCountry accepts codes and names", () => {
   assert.equal(geo.lookupCountry("India"), "IN");
   assert.equal(geo.lookupCountry("Narnia"), null);
 });
+
+test("city helpers", () => {
+  assert.equal(geo.cityCountry("Belgaum"), "IN");
+  assert.equal(geo.cityCountry("Trichur"), "IN");
+  assert.equal(geo.cityCountry("Atlantis"), null);
+  assert.ok(geo.cityCount("IN") > 200);
+});

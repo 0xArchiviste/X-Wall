@@ -104,3 +104,37 @@ test("withDefaults sanitises stored rules", () => {
   assert.equal(s.rules[0].value, "IN");
   assert.equal(s.rules[0].weight, R.MAX_WEIGHT);
 });
+
+test("a country rule covers every city in that country", () => {
+  for (const loc of ["Thrissur", "Belgaum", "Dharamshala", "Kochi", "Port Blair", "Vasai Virar"]) {
+    assert.equal(decide({ handle: "a", location: loc }).hide, true, loc);
+  }
+});
+
+test("a city anywhere in a multi-place location counts for its country", () => {
+  assert.equal(decide({ handle: "a", location: "London | Mumbai" }).hide, true);
+  assert.equal(decide({ handle: "a", location: "NYC / Bengaluru" }).hide, true);
+});
+
+test("a region label from X still falls back to the profile's city", () => {
+  assert.equal(decide({ handle: "a", basedIn: "South Asia", location: "Pune" }).hide, true);
+});
+
+test("X's account country stays authoritative over a city in the bio", () => {
+  assert.equal(decide({ handle: "a", basedIn: "Canada", location: "London | Mumbai" }).hide, false);
+});
+
+test("a city rule overrides its country rule in both directions", () => {
+  const s = S({ rules: [
+    { type: "country", value: "JP", weight: 100 },
+    { type: "city", value: "Osaka", weight: 0 },
+  ] });
+  assert.equal(decide({ handle: "a", location: "Osaka" }, s).hide, true);
+  assert.equal(decide({ handle: "b", location: "Tokyo" }, s).hide, false);
+});
+
+test("names that are also ordinary words don't count as cities", () => {
+  for (const loc of ["Anand Kumar fan account", "Kota Kinabalu", "erode the system"]) {
+    assert.equal(decide({ handle: "a", location: loc }).hide, false, loc);
+  }
+});

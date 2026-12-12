@@ -26,8 +26,13 @@
 
   // ---------- rules ----------
   function kindLabel(rule) {
-    if (rule.type === "country") return "Country";
-    if (rule.type === "city") return "City";
+    if (rule.type === "country") return "Country and its cities";
+    if (rule.type === "city") {
+      const cc = geo.cityCountry(rule.value);
+      if (!cc) return "City";
+      const parent = settings.rules.some(r => r.type === "country" && r.value === cc && r.enabled);
+      return parent ? `City · overrides ${geo.countryName(cc)}` : `City in ${geo.countryName(cc)}`;
+    }
     return "Location text";
   }
   function titleFor(rule) {
@@ -133,8 +138,8 @@
 
   // ---------- add form ----------
   const HELP = {
-    country: 'Uses the country X shows under "Account based in".',
-    city: "Matches the city in an account's profile location.",
+    country: 'Covers every city in it. Uses the country X shows under "Account based in", or any place in it named in a profile.',
+    city: "Matches the city in an account's profile location, and overrides its country's rule.",
     text: 'Matches any phrase in the profile location or X\'s "based in" label, such as "South Asia".',
   };
   const PLACEHOLDER = { country: "India", city: "Bengaluru", text: "South Asia" };
@@ -147,11 +152,12 @@
     const type = currentType();
     const dl = $("#add-options");
     dl.textContent = "";
-    const items = type === "country" ? geo.listCountries().map(c => c.name)
-      : type === "city" ? geo.listCities().map(c => c.name) : [];
-    for (const v of items) {
+    const items = type === "country" ? geo.listCountries().map(c => [c.name, ""])
+      : type === "city" ? geo.listCities().map(c => [c.name, c.countryName]) : [];
+    for (const [v, label] of items) {
       const o = document.createElement("option");
       o.value = v;
+      if (label) o.label = label;
       dl.append(o);
     }
     $("#add-value").placeholder = PLACEHOLDER[type];
@@ -304,6 +310,7 @@
     renderOptions();
     renderRules();
     fillOptions();
-    renderStats();
+    await renderStats();
+    requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove("preload")));
   })();
 })();

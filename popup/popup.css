@@ -424,3 +424,6 @@ h2 {
 }
 
 .btn[data-armed] { background: var(--color-bg-inverse); color: var(--color-text-inverse); }
+
+/* No transitions on first paint (better-ui: skip animation on page load). */
+.preload *, .preload *::before, .preload *::after { transition: none !important; }

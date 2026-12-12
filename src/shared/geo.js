@@ -290,6 +290,150 @@ Durgapur
 Asansol
 Gandhinagar
 Navsari
+Kalyan|kalyan dombivli|dombivli
+Vasai|virar|vasai virar
+Panvel|kharghar
+Solapur|sholapur
+Kolhapur
+Sangli
+Satara
+Amravati
+Akola
+Nanded
+Latur
+Jalgaon
+Ahmednagar|ahilyanagar
+Belagavi|belgaum
+Kalaburagi|gulbarga
+Davanagere
+Ballari|bellary
+Shivamogga|shimoga
+Tumakuru|tumkur
+Udupi|manipal
+Hosur
+Vellore
+Tirunelveli
+Thoothukudi|tuticorin
+Erode
+Tiruppur
+Thanjavur|tanjore
+Nagercoil
+Kanchipuram
+Ooty|udhagamandalam
+Kumbakonam
+Karaikudi
+Kottayam
+Thrissur|trichur
+Kollam|quilon
+Kannur|cannanore
+Palakkad|palghat
+Alappuzha|alleppey
+Malappuram
+Tirupati
+Nellore
+Kurnool
+Kakinada
+Rajahmundry|rajamahendravaram
+Anantapur|anantapuramu
+Kadapa
+Eluru
+Ongole
+Nizamabad
+Karimnagar
+Khammam
+Howrah
+Bardhaman|burdwan
+Kharagpur
+Haldia
+Malda
+Darjeeling
+Kalimpong
+Silchar
+Dibrugarh
+Jorhat
+Tezpur
+Shillong
+Imphal
+Aizawl
+Kohima
+Dimapur
+Agartala
+Itanagar
+Gangtok
+Port Blair
+Leh
+Kargil
+Anantnag
+Baramulla
+Jalandhar|jullundur
+Patiala
+Bathinda|bhatinda
+Pathankot
+Hoshiarpur
+Moga
+Firozpur|ferozepur
+Karnal
+Panipat
+Rohtak
+Hisar
+Sonipat
+Ambala
+Dharamshala|dharamsala|mcleodganj
+Manali
+Kullu
+Haridwar
+Rishikesh
+Haldwani
+Nainital
+Mussoorie
+Bareilly
+Moradabad
+Aligarh
+Mathura|vrindavan
+Firozabad
+Jhansi
+Gorakhpur
+Ayodhya|faizabad
+Saharanpur
+Muzaffarnagar
+Gaya|bodh gaya
+Bhagalpur
+Muzaffarpur
+Darbhanga
+Dhanbad
+Bokaro
+Rourkela
+Sambalpur
+Puri
+Berhampur|brahmapur
+Durg|bhilai
+Bilaspur
+Korba
+Ujjain
+Sagar
+Rewa
+Satna
+Ajmer|pushkar
+Bikaner
+Sikar
+Alwar
+Bharatpur
+Bhilwara
+Jaisalmer
+Mount Abu
+Bhavnagar
+Jamnagar
+Junagadh
+Anand
+Bharuch
+Vapi
+Mehsana
+Morbi
+Gandhidham
+Bhuj
+Daman
+Diu
+Silvassa
 `,
     PK: `
 Karachi
@@ -462,7 +606,10 @@ Surabaya
 
   // Aliases that are too short or too common to trust inside a longer bio.
   // They still count when they are the entire location string ("LA").
-  const WHOLE_STRING_ONLY = new Set(["la", "sf", "dc", "ncr", "rio", "uk", "us", "usa", "rsa", "drc", "prc", "ksa", "uae", "korea", "america", "georgia", "punjab", "goa", "salem", "island", "bali"]);
+  const WHOLE_STRING_ONLY = new Set([
+    // Indian towns that are also common words or names ("Anand", "erode", "Puri").
+    "anand", "pali", "puri", "gaya", "sagar", "erode", "moga", "rewa", "diu", "leh", "durg", "daman", "kota", "anantapur", "satna", "akola", "sikar", "bhuj",
+    "la", "sf", "dc", "ncr", "rio", "uk", "us", "usa", "rsa", "drc", "prc", "ksa", "uae", "korea", "america", "georgia", "punjab", "goa", "salem", "island", "bali"]);
 
   function flagToCode(flag) {
     const cps = [...flag].map(c => c.codePointAt(0) - 0x1f1e6);
@@ -578,8 +725,21 @@ Surabaya
       .sort((a, b) => a.name.localeCompare(b.name));
   }
 
+  /** ISO code of the country a known city is in, or null. */
+  function cityCountry(input) {
+    const key = cityByAlias.get(normalize(input));
+    return key ? cities.get(key).country : null;
+  }
+
+  /** How many gazetteer cities a country has (for "covers N cities"). */
+  function cityCount(code) {
+    let n = 0;
+    for (const c of cities.values()) if (c.country === code) n++;
+    return n;
+  }
+
   function listCities() {
-    return [...cities.values()].map(({ name, country }) => ({ name, country }))
+    return [...cities.values()].map(({ name, country }) => ({ name, country, countryName: countryName(country) }))
       .sort((a, b) => a.name.localeCompare(b.name));
   }
 
@@ -594,5 +754,7 @@ Surabaya
     codeToFlag,
     listCountries,
     listCities,
+    cityCountry,
+    cityCount,
   };
 });

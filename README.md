@@ -9,6 +9,7 @@ The proof-of-concept default blocks every account based in **India** from your f
 - **Block:** posts from a country, city or location phrase never reach your timeline.
 - **Fewer:** keep roughly N% of their posts (1–99%).
 - **More:** boost a place up to 4×. Its posts move to the top of each batch and other posts are thinned, so its share of your feed really grows.
+- **A country covers all its cities.** Blocking India also catches profiles that only say "Thrissur" or "Belgaum". A city rule overrides its country's rule, so you can block a country but keep one city, or the reverse.
 - **Accounts you follow are always shown**, wherever they are.
 - Works on the For you and Following feeds, replies under posts and (optionally) search.
 
@@ -17,7 +18,7 @@ Hidden posts leave a one-line note with a **Show** button, or you can remove the
 ## How it decides where an account is
 
 1. **X's "Account based in"** (the country on a profile's *About this account* page). This is the strong signal. X-Wall reads it through your own logged-in session, one account at a time, and backs off whenever X's rate-limit headers say so. Results are cached locally for 30 days.
-2. **Profile location text** as a fallback ("Mumbai", "🇮🇳", "Bharat", "+91…"), matched against a built-in gazetteer. It is self-reported and noisy, so X's country overrides it once known.
+2. **Profile location text** as a fallback ("Mumbai", "🇮🇳", "Bharat", "+91…"), matched against a built-in gazetteer: every country, all Indian states, over 200 Indian cities (old and new names) and the major metros of about 20 other countries. Every place a profile names counts, so "London | Mumbai" matches both UK and India rules. It is self-reported and noisy, so X's country overrides it once known.
 
 While an account is still being looked up its posts are shown by default. You can switch that to "hide until known".
 
@@ -60,7 +61,7 @@ x.com page (MAIN world)                         extension (isolated world)
 - X has no verified-location API. "Account based in" comes from X's own signals (it can show a region such as "South Asia" instead of a country). Use a **Location text** rule for those.
 - Lookups go through X's internal web API with your session. They are slow on purpose (about one every 1.6 s, with full back-off on rate limits), but automated use of X's private endpoints may be against X's terms. Use at your own discretion.
 - X renames GraphQL operations and fields from time to time. X-Wall learns operation ids from X's own traffic and bundle, and reads both the old and new user schemas, but a large X change can break it until it is updated.
-- City rules match profile text only: X does not expose cities.
+- City rules match profile text only: X does not expose cities. A country covers the cities the gazetteer knows. A town it doesn't know still counts when the profile also names its state or country.
 - The follow state is cached per browser profile, not per X account. Clear it with **Forget locations** after switching accounts.
 
 ## Privacy
