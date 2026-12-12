@@ -33,16 +33,11 @@ There are four kinds of rule:
 
 ### What "More" really does
 
-X decides which posts it sends; X-Wall can't fetch extra ones. "More · 3×" therefore does two things:
-
-- moves those posts to the top of each batch X sends, and
-- thins out everything else to a third, so their share of your feed really triples.
-
-A strong boost makes your feed noticeably shorter per scroll. That's expected.
+X decides which posts it sends; X-Wall can't fetch extra ones. "More" moves matching posts to the top of each batch X sends, ahead of everything else, and a stronger boost ranks them higher than a weaker one. It never hides posts that match no rule.
 
 ### Which posts get thinned
 
-"Fewer" and "More" choose posts by a hash of the post id, not at random. The same post gets the same answer every time, so nothing flickers when you reload or scroll back.
+"Fewer" chooses posts by a hash of the post id, not at random. The same post gets the same answer every time, so nothing flickers when you reload or scroll back.
 
 ## Where it applies
 
@@ -66,7 +61,7 @@ While an account hasn't been looked up yet, its posts are **shown** by default. 
 | ↳ Apply keyword rules to them too | On | Off makes followed accounts skip keyword rules as well. |
 | Look up X's "Account based in" | On | Off uses profile text only: no lookups, but much less accurate. |
 | Fall back to profile location text | On | Off waits for X's country only. |
-| Put "More" posts first | On | Off keeps X's order and only thins. |
+| Put "More" posts first | On | Off keeps X's order, so "More" has no effect. |
 | While an account's country is still unknown | Show | **Hide** is stricter but hides more while lookups catch up. |
 | Hidden posts | One-line note | **Remove completely** leaves no trace in the feed. |
 

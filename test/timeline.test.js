@@ -82,12 +82,7 @@ test("on a post page the focal post is never removed, replies are", () => {
 
 test("boosted posts move to the top of the batch and take the top sortIndex", () => {
   const s = R.withDefaults({ rules: [{ type: "country", value: "JP", weight: 400 }] });
-  // Use ids that survive the 1/4 thinning so the test is about ordering.
-  const survivors = [];
-  for (let i = 0; survivors.length < 2; i++) {
-    const id = String(1900000000000000000n + BigInt(i));
-    if (!R.decide({ user: { handle: "z", basedIn: "Brazil" }, postId: id, scope: "home" }, s).hide) survivors.push(id);
-  }
+  const survivors = ["1900000000000000001", "1900000000000000002"];
   const payload = home([
     item(survivors[0], tweet(survivors[0], { ...newUser("br1", "São Paulo"), about_profile: { account_based_in: "Brazil" } }), "1800000000000000300"),
     item(survivors[1], tweet(survivors[1], { ...newUser("br2", "Rio de Janeiro"), about_profile: { account_based_in: "Brazil" } }), "1800000000000000200"),

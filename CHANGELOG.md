@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Fix:** "More" no longer hides posts that match no rule. It used to thin everything else to raise the boosted share, which hid ordinary accounts with the note "checking where this account is based". "More" now only moves posts up.
+- Popup: rule names no longer clip; popup no longer collapses to a sliver; tidier Options list.
+
 ## 0.2.0 — 2026-12-12
 
 - **Keyword rules.** Block, thin or boost words and phrases in posts (including long-form text and quoted posts). They multiply place weights and apply to followed accounts by default.

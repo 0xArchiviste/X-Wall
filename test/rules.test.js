@@ -84,11 +84,11 @@ test("'fewer' keeps about that share of posts, the same posts every time", () =>
   for (let i = 0; i < 5; i++) assert.equal(decide({ handle: "a", basedIn: "India" }, s).hide, once);
 });
 
-test("'more' thins everyone else so the boosted share grows", () => {
-  const s = S({ rules: [{ type: "country", value: "JP", weight: 300 }] });
+test("'more' never hides posts that match no rule", () => {
+  const s = S({ rules: [{ type: "country", value: "JP", weight: 300 }, { type: "country", value: "IN", weight: 0 }] });
   assert.equal(keptShare({ handle: "a", basedIn: "Japan" }, s), 1);
-  const other = keptShare({ handle: "b", basedIn: "Brazil" }, s);
-  assert.ok(other > 0.29 && other < 0.38, `other ${other}`);
+  assert.equal(keptShare({ handle: "b", basedIn: "Brazil" }, s), 1);
+  assert.equal(keptShare({ handle: "c", location: "somewhere" }, s), 1); // still unknown
 });
 
 test("describeWeight labels", () => {
@@ -171,7 +171,7 @@ test("keyword weights multiply place weights", () => {
   assert.equal(d2.hide, true);
 });
 
-test("a boosted keyword thins other posts and names itself as the reason", () => {
+test("a boosted keyword names itself as the reason", () => {
   const s = kw("rust", 300);
   const d = decide({ handle: "a", basedIn: "" }, s, { text: "learning Rust" });
   assert.equal(d.hide, false);

@@ -50,7 +50,7 @@ Operations filtered: `HomeTimeline` (For you), `HomeLatestTimeline` (Following),
    - otherwise every country the profile text names, directly or through a city (`geo.parseLocation`).
 4. **Place rule:** most specific match wins (City/Location > Country); ties go to the lower weight.
 5. **Keywords:** weight × Π(keyword weight / 100), clamped to 0–400.
-6. **Keep probability** = weight / (largest active rule weight, at least 100). The post is kept when `FNV-1a(postId) / 2³² < keepProbability`, which is deterministic per post.
+6. **Keep probability** = min(1, weight / 100): only rules below Normal hide anything; "More" just promotes. The post is kept when `FNV-1a(postId) / 2³² < keepProbability`, which is deterministic per post.
 7. `pending` is set when a country rule exists and X's country for this author hasn't been fetched.
 
 ## Storage (`storage.local`)

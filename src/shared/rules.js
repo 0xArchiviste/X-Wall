@@ -183,7 +183,9 @@
     for (const k of keywords) weight = weight * k.weight / NEUTRAL;
     weight = Math.max(0, Math.min(MAX_WEIGHT, Math.round(weight)));
 
-    const keepProbability = Math.min(1, weight / ceiling(settings));
+    // "More" only promotes boosted posts; it never hides posts that match no
+    // rule (thinning bystanders hid ordinary accounts for no visible reason).
+    const keepProbability = Math.min(1, weight / NEUTRAL);
     let hide;
     if (weight <= 0) hide = true;
     else if (keepProbability >= 1) hide = false;

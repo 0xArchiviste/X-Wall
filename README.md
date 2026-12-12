@@ -44,7 +44,7 @@ Firefox forgets temporary add-ons on restart. [docs/INSTALL.md](docs/INSTALL.md)
 - **No verified location exists.** "Account based in" is X's own guess (sometimes only a region like "South Asia"). Profile text is whatever people type.
 - **It uses X's private web API** through your logged-in session, slowly and within X's rate limits. Automated use of those endpoints may be against X's terms; use it at your own discretion.
 - **X changes things.** Renamed internal operations or page markup can break filtering until X-Wall is updated. [Architecture → When X changes](docs/ARCHITECTURE.md#when-x-changes) lists where to look.
-- **"More" can't conjure posts.** It promotes and thins within what X sends.
+- **"More" can't conjure posts.** It moves matching posts up within what X sends.
 
 ## Privacy
 
