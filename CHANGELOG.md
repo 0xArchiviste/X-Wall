@@ -4,7 +4,7 @@
 
 - **No rules by default.** New installs start empty instead of blocking India. Existing installs keep their rules.
 - **Fix:** "More" no longer hides posts that match no rule. It used to thin everything else to raise the boosted share, which hid ordinary accounts with the note "checking where this account is based". "More" now only moves posts up.
-- Popup: rule names no longer clip; popup no longer collapses to a sliver; tidier Options list.
+- Popup: wider (420 px), shorter labels, details moved into ⓘ hover tips; rule names no longer clip; popup no longer collapses to a sliver; tidier Options list.
 
 ## 0.2.0 — 2026-12-12
 

@@ -1,6 +1,6 @@
 # Using X-Wall
 
-Everything is set from the popup: click the X-Wall icon in your browser toolbar. X-Wall starts with no rules, so nothing is filtered until you add one.
+Everything is set from the popup: click the X-Wall icon in your browser toolbar. Hover (or tab to) any ⓘ icon for a short explanation. X-Wall starts with no rules, so nothing is filtered until you add one.
 
 ## Rules
 
@@ -39,9 +39,9 @@ X decides which posts it sends; X-Wall can't fetch extra ones. "More" moves matc
 
 "Fewer" chooses posts by a hash of the post id, not at random. The same post gets the same answer every time, so nothing flickers when you reload or scroll back.
 
-## Where it applies
+## Applies to
 
-Tick which feeds the rules act on: **For you**, **Following**, **Replies under posts** and **Search results**. On a post's own page, the post and its parents are never hidden; only the replies below are filtered. Profile pages are never filtered: if you open someone's profile, you see their posts.
+Tick which feeds the rules act on: **For you**, **Following**, **Replies** and **Search**. On a post's own page, the post and its parents are never hidden; only the replies below are filtered. Profile pages are never filtered: if you open someone's profile, you see their posts.
 
 ## How X-Wall knows where someone is
 
@@ -50,20 +50,20 @@ Tick which feeds the rules act on: **For you**, **Following**, **Replies under p
 
 X's country always wins over the profile text. Someone based in Canada with "Mumbai" in their bio is treated as Canada.
 
-While an account hasn't been looked up yet, its posts are **shown** by default. Options → "While an account's country is still unknown" can hide them until X answers instead.
+While an account hasn't been looked up yet, its posts are **shown** by default. Options → **Location unknown** can hide them until X answers instead.
 
 ## Options
 
 | Option | Default | What it does |
 | --- | --- | --- |
-| Always show accounts I follow | On | Followed accounts skip place rules. |
+| Always show people I follow | On | Followed accounts skip place rules. |
 | ↳ Also show their reposts | Off | Also skip place rules when someone you follow reposts a blocked account. |
-| ↳ Apply keyword rules to them too | On | Off makes followed accounts skip keyword rules as well. |
-| Look up X's "Account based in" | On | Off uses profile text only: no lookups, but much less accurate. |
-| Fall back to profile location text | On | Off waits for X's country only. |
+| ↳ Keyword rules still apply | On | Off makes followed accounts skip keyword rules as well. |
+| Look up "Account based in" | On | Off uses profile text only: no lookups, but much less accurate. |
+| Use profile location | On | Off waits for X's country only. |
 | Put "More" posts first | On | Off keeps X's order, so "More" has no effect. |
-| While an account's country is still unknown | Show | **Hide** is stricter but hides more while lookups catch up. |
-| Hidden posts | One-line note | **Remove completely** leaves no trace in the feed. |
+| Location unknown | Show | **Hide** is stricter but hides more while lookups catch up. |
+| Hidden posts | Show a note | **Remove** leaves no trace in the feed. |
 
 ## Appearance
 
@@ -84,10 +84,10 @@ Where one of X's own colours would be too faint to read on X-Wall's controls, it
 - Check the **Filtering** switch at the top of the popup.
 - Firefox: make sure X-Wall may run on x.com (see [Install → Firefox step 4](INSTALL.md#3a-quick-temporary-add-on)).
 - Reload x.com after installing or updating; X-Wall must load before x.com's own code.
-- Is the feed you're on ticked under **Where it applies**?
+- Is the feed you're on ticked under **Applies to**?
 - Accounts you follow are exempt from place rules by design.
 
-**The popup says X is limiting lookups.** X rate-limits its own API. X-Wall waits until the limit resets; meanwhile unknown accounts follow your "still unknown" option. Nothing to do.
+**The popup says "Lookups paused".** X rate-limits its own API. X-Wall waits until the limit resets; meanwhile unknown accounts follow your **Location unknown** option. Nothing to do.
 
 **Someone obviously from a blocked country gets through.** Their X country may not be looked up yet (it will be), X may show only a region ("South Asia"; add a Location rule for it), or their profile names a town X-Wall's list doesn't know. Adding the town as a City rule, or the state as a Location rule, covers them.
 

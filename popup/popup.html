@@ -11,6 +11,7 @@
 <body class="preload">
   <svg width="0" height="0" aria-hidden="true" style="position:absolute">
     <symbol id="i-close" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-info" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 7.25v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="5" r="0.9" fill="currentColor"/></symbol>
     <symbol id="i-chevron" viewBox="0 0 16 16"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </svg>
 
@@ -24,12 +25,12 @@
 
   <main>
     <p class="summary" id="summary" role="status" aria-live="polite"></p>
+    <p class="paused" id="paused" hidden><span id="paused-text"></span><button type="button" class="tip" aria-label="About paused lookups" data-tip="X is rate-limiting location lookups. Until then, unknown accounts follow your Location unknown option."><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg></button></p>
 
     <section aria-labelledby="rules-h">
-      <h2 id="rules-h">Rules</h2>
-      <p class="hint">A country covers all its cities; a city rule overrides its country. Keywords match words in the post itself. Accounts you follow are exempt from place rules.</p>
+      <h2 class="h-row"><span id="rules-h">Rules</span><button type="button" class="tip" aria-label="About rules" data-tip="A country covers all its cities. A city rule overrides its country. Keywords match words in the post. Accounts you follow skip place rules."><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg></button></h2>
       <ul class="surface rule-list" id="rules"></ul>
-      <p class="empty" id="rules-empty" hidden>No rules yet, so nothing is filtered. Add a country, city, place or keyword below.</p>
+      <p class="empty" id="rules-empty" hidden>No rules yet. Nothing is filtered.</p>
       <div class="undo" id="undo" role="status" aria-live="polite" hidden>
         <span id="undo-text"></span>
         <button type="button" class="btn btn-quiet" id="undo-btn">Undo</button>
@@ -46,22 +47,22 @@
         <div class="add-row">
           <label class="visually-hidden" for="add-value" id="add-value-label">Country</label>
           <input id="add-value" name="value" list="add-options" autocomplete="off" spellcheck="false"
-                 placeholder="India" aria-describedby="add-help add-error">
+                 placeholder="e.g. Brazil" aria-describedby="add-error">
           <datalist id="add-options"></datalist>
-          <button type="submit" class="btn btn-primary">Add rule</button>
+          <button type="submit" class="btn btn-primary">Add</button>
+          <button type="button" class="tip" aria-label="About this rule type" data-tip=""><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg></button>
         </div>
-        <p class="field-help" id="add-help">Covers every city in it. Uses the country X shows under "Account based in", or any place in it named in a profile.</p>
         <p class="field-error" id="add-error" hidden></p>
       </form>
     </section>
 
     <section aria-labelledby="scope-h">
-      <h2 id="scope-h">Where it applies</h2>
+      <h2 class="h-row"><span id="scope-h">Applies to</span><button type="button" class="tip" aria-label="About where rules apply" data-tip="Profiles and the post you opened are never filtered."><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg></button></h2>
       <div class="surface checks">
         <label><input type="checkbox" data-scope="home"> For you</label>
         <label><input type="checkbox" data-scope="following"> Following</label>
-        <label><input type="checkbox" data-scope="replies"> Replies under posts</label>
-        <label><input type="checkbox" data-scope="search"> Search results</label>
+        <label><input type="checkbox" data-scope="replies"> Replies</label>
+        <label><input type="checkbox" data-scope="search"> Search</label>
       </div>
     </section>
 
@@ -80,29 +81,29 @@
     <details class="more">
       <summary><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg>Options</summary>
       <div class="surface checks">
-        <label><input type="checkbox" data-opt="exemptFollowing"> Always show accounts I follow</label>
+        <label><input type="checkbox" data-opt="exemptFollowing"> Always show people I follow</label>
         <label class="sub"><input type="checkbox" data-opt="exemptRetweetsByFollowed"> Also show their reposts</label>
-        <label class="sub"><input type="checkbox" data-opt="keywordsApplyToFollowing"> Apply keyword rules to them too</label>
-        <label><input type="checkbox" data-opt="useAccountBasedIn"> Look up X's “Account based in”</label>
-        <label><input type="checkbox" data-opt="useProfileLocation"> Fall back to profile location text</label>
-        <label><input type="checkbox" data-opt="promoteBoosted"> Put “More” posts first</label>
+        <label class="sub"><input type="checkbox" data-opt="keywordsApplyToFollowing"> Keyword rules still apply</label>
+        <div class="opt-row"><label><input type="checkbox" data-opt="useAccountBasedIn"> Look up “Account based in”</label><button type="button" class="tip" aria-label="About lookups" data-tip="Asks X where each account is based, through your own session, about one account every 1.6 s. Results are kept for 30 days."><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg></button></div>
+        <div class="opt-row"><label><input type="checkbox" data-opt="useProfileLocation"> Use profile location</label><button type="button" class="tip" aria-label="About profile location" data-tip="Used until X answers, or when lookups are off. It's whatever the person typed."><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg></button></div>
+        <div class="opt-row"><label><input type="checkbox" data-opt="promoteBoosted"> Put “More” posts first</label><button type="button" class="tip" aria-label="About More" data-tip="Moves posts matching a More rule to the top of each batch. Without this, More does nothing."><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg></button></div>
       </div>
       <fieldset class="surface radios">
-        <legend>While an account's country is still unknown</legend>
-        <label><input type="radio" name="pendingPolicy" value="show"> Show its posts</label>
-        <label><input type="radio" name="pendingPolicy" value="hide"> Hide them until it's known</label>
+        <legend>Location unknown</legend>
+        <label><input type="radio" name="pendingPolicy" value="show"> Show</label>
+        <label><input type="radio" name="pendingPolicy" value="hide"> Hide until known</label>
       </fieldset>
       <fieldset class="surface radios">
         <legend>Hidden posts</legend>
-        <label><input type="radio" name="hideStyle" value="placeholder"> Leave a one-line note</label>
-        <label><input type="radio" name="hideStyle" value="remove"> Remove completely</label>
+        <label><input type="radio" name="hideStyle" value="placeholder"> Show a note</label>
+        <label><input type="radio" name="hideStyle" value="remove"> Remove</label>
       </fieldset>
     </details>
 
     <section aria-labelledby="recent-h">
       <h2 id="recent-h">Recently hidden</h2>
       <ul class="surface recent" id="recent"></ul>
-      <p class="empty" id="recent-empty">Nothing hidden yet. Open x.com and scroll your feed.</p>
+      <p class="empty" id="recent-empty">Nothing hidden yet.</p>
     </section>
   </main>
 
@@ -110,6 +111,8 @@
     <button type="button" class="btn btn-quiet" id="clear-cache">Forget locations</button>
     <button type="button" class="btn btn-quiet" id="reset-stats">Reset counts</button>
   </footer>
+
+  <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
 
   <script src="../src/shared/geo.js"></script>
   <script src="../src/shared/rules.js"></script>

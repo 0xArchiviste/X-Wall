@@ -33,7 +33,7 @@ X-Wall is a Manifest V3 extension with no background script, no build step and n
    - collects every `User` object in the payload into the cache (location text, follow state, `about_profile.account_based_in` when present);
    - for `TimelineAddEntries` / `TimelineAddToModule` instructions, asks `rules.decide()` about each post (author, reposter, post id, text) and drops hidden ones;
    - when any kept post has weight > 100, swaps the `sortIndex` values so boosted posts sort first.
-4. Authors whose country isn't known yet are queued for lookup (step 5). Meanwhile their posts follow the "still unknown" option.
+4. Authors whose country isn't known yet are queued for lookup (step 5). Meanwhile their posts follow the "Location unknown" option.
 5. The **resolver** calls `GET /i/api/graphql/<id>/AboutAccountQuery?variables={"screenName":…}` with the user's own cookies and CSRF token: one request at a time, at least 1.6 s apart, newest first. On HTTP 429, or when `x-rate-limit-remaining` reaches 1, it waits until `x-rate-limit-reset`.
 6. The **DOM layer** (a `MutationObserver`, batched per animation frame) re-checks posts already on screen. It hides or reveals them when a lookup lands or settings change.
 

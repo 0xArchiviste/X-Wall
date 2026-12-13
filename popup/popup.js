@@ -26,15 +26,15 @@
 
   // ---------- rules ----------
   function kindLabel(rule) {
-    if (rule.type === "country") return "Country and its cities";
+    if (rule.type === "country") return "Country · all cities";
     if (rule.type === "city") {
       const cc = geo.cityCountry(rule.value);
       if (!cc) return "City";
       const parent = settings.rules.some(r => r.type === "country" && r.value === cc && r.enabled);
       return parent ? `City · overrides ${geo.countryName(cc)}` : `City in ${geo.countryName(cc)}`;
     }
-    if (rule.type === "keyword") return "Keyword in posts";
-    return "Location text";
+    if (rule.type === "keyword") return "Keyword";
+    return "Location";
   }
   function titleFor(rule) {
     if (rule.type === "country") return geo.countryName(rule.value);
@@ -139,10 +139,10 @@
 
   // ---------- add form ----------
   const HELP = {
-    country: 'Covers every city in it. Uses the country X shows under "Account based in", or any place in it named in a profile.',
-    city: "Matches the city in an account's profile location, and overrides its country's rule.",
-    text: 'Matches any phrase in the profile location or X\'s "based in" label, such as "South Asia".',
-    keyword: "Matches whole words or phrases in the post, its quote and long-form text. Case and # don't matter. Weights combine with place rules.",
+    country: 'Covers every city in it. Uses X\'s "Account based in", or places named in the profile.',
+    city: "Matches the profile location. Overrides its country's rule.",
+    text: 'Any phrase in the profile location or X\'s "based in", e.g. "South Asia".',
+    keyword: "Whole words in the post, quotes included. Case and # don't matter.",
   };
   const PLACEHOLDER = { country: "e.g. Brazil", city: "e.g. Osaka", text: "e.g. Pacific Northwest", keyword: "e.g. giveaway" };
   const LABEL = { country: "Country", city: "City", text: "Location text", keyword: "Keyword" };
@@ -164,7 +164,7 @@
     }
     $("#add-value").placeholder = PLACEHOLDER[type];
     $("#add-value-label").textContent = LABEL[type];
-    $("#add-help").textContent = HELP[type];
+    $(".add-row .tip").dataset.tip = HELP[type];
     setError(null);
   }
   for (const r of document.querySelectorAll('input[name="type"]')) r.addEventListener("change", fillOptions);
@@ -274,9 +274,10 @@
     try { localStorage.setItem("xwallTheme", JSON.stringify({ mode, tokens, fontCss: css, fontStack: stack })); } catch { /* private mode */ }
 
     const note = $("#look-note");
-    if (settings.appearance !== "x") note.textContent = `Fixed to ${MODE_NAMES[mode]}. Choose Match X to follow x.com again.`;
-    else if (look) note.textContent = `Following x.com: ${MODE_NAMES[look.mode] || "Light"}${family ? ", in X's font" : ""}.`;
-    else note.textContent = "Open x.com once and X-Wall will pick up its theme, colour and font. Until then it follows your system.";
+    if (settings.appearance !== "x") note.textContent = "";
+    else if (look) note.textContent = `Following x.com · ${MODE_NAMES[look.mode] || "Light"}`;
+    else note.textContent = "Open x.com once to match its theme.";
+    note.hidden = !note.textContent;
   }
 
   for (const el of document.querySelectorAll('input[name="appearance"]')) {
@@ -311,11 +312,12 @@
     const summary = $("#summary");
     summary.textContent = "";
     const strong = (n) => { const b = document.createElement("strong"); b.textContent = nf.format(n); return b; };
-    summary.append(strong(stats.total || 0), ` posts hidden${stats.since ? ` since ${df.format(stats.since)}` : ""} · `, strong(located), " accounts located");
+    summary.append(strong(stats.total || 0), " hidden · ", strong(located), " located");
+    summary.title = stats.since ? `Counting since ${df.format(stats.since)}` : "";
     const until = got.xwallStatus && got.xwallStatus.rateLimitedUntil;
-    if (until && until > Date.now()) {
-      summary.append(`. X is limiting lookups until ${tf.format(until)}; unknown accounts follow your "still unknown" option meanwhile.`);
-    }
+    const paused = $("#paused");
+    paused.hidden = !(until && until > Date.now());
+    if (!paused.hidden) $("#paused-text").textContent = `Lookups paused until ${tf.format(until)}`;
 
     const list = $("#recent");
     list.textContent = "";
@@ -376,5 +378,32 @@
     fillOptions();
     await renderStats();
     requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove("preload")));
-  })();
+  
+  // ---------- info tips: one shared tooltip, on hover, focus or tap ----------
+  const tooltip = $("#tooltip");
+  let tipFor = null;
+  function showTip(btn) {
+    tipFor = btn;
+    tooltip.textContent = btn.dataset.tip;
+    tooltip.hidden = false;
+    btn.setAttribute("aria-describedby", "tooltip");
+    const r = btn.getBoundingClientRect();
+    const w = tooltip.offsetWidth, h = tooltip.offsetHeight, pad = 8;
+    let left = Math.min(Math.max(pad, r.left + r.width / 2 - w / 2), document.documentElement.clientWidth - w - pad);
+    let top = r.bottom + 6;
+    if (top + h > innerHeight - pad && r.top - h - 6 > pad) top = r.top - h - 6;
+    tooltip.style.left = `${left + scrollX}px`;
+    tooltip.style.top = `${top + scrollY}px`;
+  }
+  function hideTip() {
+    if (tipFor) tipFor.removeAttribute("aria-describedby");
+    tipFor = null;
+    tooltip.hidden = true;
+  }
+  document.addEventListener("pointerover", (e) => { const b = e.target.closest(".tip"); if (b && b !== tipFor) showTip(b); else if (!b && tipFor && e.pointerType === "mouse") hideTip(); });
+  document.addEventListener("focusin", (e) => { const b = e.target.closest(".tip"); if (b) showTip(b); else hideTip(); });
+  document.addEventListener("click", (e) => { const b = e.target.closest(".tip"); if (b) { e.preventDefault(); showTip(b); } else hideTip(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && tipFor) { e.preventDefault(); hideTip(); } });
+  addEventListener("scroll", hideTip, { passive: true });
+})();
 })();
